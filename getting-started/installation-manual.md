@@ -106,13 +106,10 @@ DB_PASSWORD=<a-strong-password>
 QUEUE_CONNECTION=redis
 CACHE_STORE=redis
 SESSION_DRIVER=redis
-
-INERTIA_SSR_ENABLED=false
 ```
 
 - `APP_ENV=production` is necessary for Horizon. `config/horizon.php` has supervisor settings only for `production` and `local`. In `local`, any visitor can open `/horizon`.
 - `.env.example` sets `QUEUE_CONNECTION=database`. Horizon processes only Redis queues, so set `redis`.
-- `.env.example` sets `INERTIA_SSR_ENABLED=true`. Server-side rendering needs a separate `php artisan inertia:start-ssr` process. The Docker image sets `false`. Do the same, or run and supervise that process.
 - `.env.example` sets `MAIL_MAILER=log`. Invites and password resets then go to the log. Read [System mail](../self-hosting/system-mail.md).
 
 [Configuration](configuration.md) lists all the variables.

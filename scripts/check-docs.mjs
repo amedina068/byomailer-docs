@@ -56,7 +56,7 @@ const FRAMEWORK_COMMANDS = [
   'route:clear', 'route:list', 'schedule:list', 'schedule:run',
   'schedule:work', 'serve', 'storage:link', 'test', 'tinker', 'up',
   'view:cache', 'view:clear', 'vendor:publish', 'package:discover',
-  'scramble:analyze', 'scramble:export', 'wayfinder:generate', 'inertia:start-ssr',
+  'scramble:analyze', 'scramble:export', 'wayfinder:generate',
 ];
 
 const errors = [];
