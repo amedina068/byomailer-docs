@@ -188,7 +188,6 @@ No feature of BYOMailer uses the two `SLACK_BOT_USER_*` variables. They come fro
 | Variable | `.env.example` | Code default | Purpose |
 |---|---|---|---|
 | `VITE_APP_NAME` | `${APP_NAME}` | - | The app name in the frontend build. |
-| `INERTIA_SSR_ENABLED` | `true` | `true` | Server-side rendering. It needs a running `php artisan inertia:start-ssr` process. Docker Compose sets `false`. |
 
 ## Defaults of the Docker image
 
@@ -203,7 +202,6 @@ The image sets these values. A variable that you give with `-e`, `--env-file` or
 | `CACHE_STORE`, `SESSION_DRIVER` | `file` |
 | `MAIL_MAILER` | `log` |
 | `LOG_CHANNEL` | `stderr` |
-| `INERTIA_SSR_ENABLED` | `false` |
 
 The image also reads these variables:
 
@@ -230,7 +228,7 @@ The image also reads these variables:
 | `BYOMAILER_IMAGE` | not listed | `byomailer:local` | The name of the image that Compose builds. |
 | `BYOMAILER_ENV_FILE` | not listed | `.env` | The file that Compose loads into the app containers. |
 
-`docker-compose.yml` also sets `DB_HOST=mysql`, `REDIS_HOST=redis`, `LOG_CHANNEL=stderr` and `INERTIA_SSR_ENABLED=false`.
+`docker-compose.yml` also sets `DB_HOST=mysql`, `REDIS_HOST=redis` and `LOG_CHANNEL=stderr`.
 
 WARNING: An install from before the one-container image must add `COMPOSE_PROFILES=mysql` and the "MySQL and Redis" block to `.env` before the first start with the new files. Then run `docker compose up -d --build --remove-orphans` one time. The old Compose file set `DB_CONNECTION=mysql` itself, and the new file does not. Read [Upgrade BYOMailer](upgrading.md).
 

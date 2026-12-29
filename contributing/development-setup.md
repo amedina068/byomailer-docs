@@ -60,8 +60,6 @@ Thus `composer install` accepts PHP 8.4.1 to 8.4.x only. The `Dockerfile` and th
 4. It runs `php artisan migrate --force`. If `database/database.sqlite` does not exist, the migration creates it.
 5. It runs `npm install` and `npm run build`.
 
-`npm run build` also makes the SSR bundle in `bootstrap/ssr`. The PHP tests turn off SSR, so they pass while that folder exists. Read [Testing](testing.md).
-
 ### The owner account
 
 `php artisan byomailer:install` asks for a name, an email and a password. You can also give them as options:
@@ -110,8 +108,6 @@ php artisan queue:listen --tries=1 --queue=default,newsletter,sequences,automati
 php artisan schedule:work
 ```
 
-`composer dev:ssr` builds the SSR bundle and starts `php artisan inertia:start-ssr` in place of Vite.
-
 ## Local settings
 
 `.env.example` sets these values for local development:
@@ -123,7 +119,6 @@ php artisan schedule:work
 | `CACHE_STORE` | `database` | The cache uses the database. |
 | `SESSION_DRIVER` | `database` | Sessions use the database. |
 | `MAIL_MAILER` | `log` | System mail goes to the log. |
-| `INERTIA_SSR_ENABLED` | `true` | Inertia tries server-side rendering. |
 
 `MAIL_MAILER` controls the system mail of the instance only. Campaign email goes through the SES account of each account. Read [Architecture](architecture.md).
 

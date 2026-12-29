@@ -41,10 +41,20 @@ The server shows and runs only the tools that the token and the user can use. `B
 
 | Token and user | Tools |
 |---|---|
-| A read and write token of an admin or an editor | All tools. |
+| A read and write token of an admin | All tools. |
+| A read and write token of an editor | All tools, but not the tools that only an admin can use. |
 | A read-only token (ability `read`) | Only the tools with the `IsReadOnly` annotation, for example the list, details, stats and content tools. |
 | Any token of a viewer | Only the tools with the `IsReadOnly` annotation. |
 | A token without the `read` ability | No tools. |
+
+Only an admin can use these tools, because they change a sender identity:
+
+- `create-email-identity-tool`
+- `refresh-email-identity-status-tool`
+- `update-email-identity-tracking-tool`
+- `update-email-identity-reply-to-tool`
+- `update-email-identity-link-domain-tool`
+- `check-email-identity-link-domain-tool`
 
 `tools/list` does not show a tool that the token cannot use. A call to such a tool gets the JSON-RPC error `-32602` with the message `Tool [<name>] not found.`
 
@@ -52,7 +62,7 @@ For more about tokens, read [API authentication](../api/authentication.md).
 
 ## Tool names
 
-The server publishes 44 tools. Some tool names end with `-tool`, for example `create-newsletter-tool`. Other tool names have no suffix, for example `schedule-newsletter`.
+The server publishes 81 tools. Some tool names end with `-tool`, for example `create-newsletter-tool`. Other tool names have no suffix, for example `schedule-newsletter`.
 
 The server instructions, the tool descriptions and the error messages use the names that `tools/list` returns. This page uses the same names.
 
@@ -129,12 +139,34 @@ For more about sender identities, read [Sender identities](../using-byomailer/se
 
 | Item | Values |
 |---|---|
-| Condition types | `contact_added_to_list`, `removed_from_list`, `tag_added`, `removed_tag`, `added_to_sequence`, `sequence_finished`, `attribute_changed` |
+| Condition types | `contact_added_to_list`, `removed_from_list`, `tag_added`, `removed_tag`, `added_to_sequence`, `sequence_finished`, `attribute_changed`, `link_clicked` |
 | Action types | `add_tag`, `add_list`, `remove_tag`, `remove_list`, `add_sequence` |
 
 A paused automation can add contacts to a draft sequence. A live automation needs live sequences, because it drops each contact that it cannot enroll. A live automation runs on new events only. It does not run on contacts that matched before. The MCP server cannot delete an automation.
 
 For more about automations, read [Automations](../using-byomailer/automations.md).
+
+## Workflow for visual automations
+
+1. Call `view-visual-automation-options`. It returns the node types, the rules of the workflow, an example and the ids of your records.
+2. Call `create-visual-automation`. BYOMailer always saves a new visual automation as a draft.
+3. For each `send_email` step, call `save-visual-automation-email` with the id of the node. Put the returned `id` in the `value` of the step.
+4. To save the workflow again, call `update-visual-automation`. The new workflow replaces the whole stored workflow.
+5. Call `set-visual-automation-status` with the status `live`. This is a status change. Read [Status changes](#status-changes).
+
+`update-visual-automation` and `save-visual-automation-email` refuse to change a live visual automation, and they have no `confirm_live` argument. To change it, set its status to `draft` first.
+
+To read the results, use `list-visual-automations`, `visual-automation-details` and `visual-automation-emails`. For more about visual automations, read [Automations](../using-byomailer/automations.md#visual-automations).
+
+## Workflow for link clicks
+
+1. Add `data-bm-link="<name>"` to an `<a>` tag in the content of a newsletter or a step.
+2. After the send, call `link-clicks-tool` with `newsletter_id`, or with `sequence_id` and `step_id`. It lists each link with its clicks.
+3. To list the contacts who clicked one link, call the tool again with `link` set to a `key` from that list.
+4. To read the next page of contacts, send the `next_after_id` of the result as `after_id`.
+5. To act on a click, create an automation with the condition `link_clicked` and the link name as `value`.
+
+`view-automation-options` returns the link names of your content in `link_names`. For more, read [Link clicks](../using-byomailer/link-clicks.md).
 
 ## Drafts only
 
@@ -143,6 +175,7 @@ The create tools never make a record that sends:
 - `create-newsletter-tool` saves a newsletter with the status `draft`.
 - `create-sequence-tool` and `create-sequence-step-tool` save the status `draft`.
 - `create-automation` saves the automation as paused.
+- `create-visual-automation` saves the status `draft`.
 
 The create tools have no status argument. If a client sends `status`, BYOMailer ignores it.
 
@@ -156,6 +189,7 @@ A live record affects real contacts now. These records are live:
 | Sequence | Its status is `live`. |
 | Sequence step | Its status is `live`. |
 | Automation | `is_live` is `true`. |
+| Visual automation | Its status is `live`. |
 
 The `ConfirmsLiveEdits` trait (`app/Mcp/Concerns/ConfirmsLiveEdits.php`) adds the `confirm_live` argument to the tools that can change a live record.
 
@@ -173,7 +207,7 @@ The scheduler can start the send of a newsletter while `update-newsletter-tool` 
 
 ### Status changes
 
-`schedule-newsletter`, `set-sequence-status`, `set-sequence-step-status` and `set-automation-status` need two calls:
+`schedule-newsletter`, `set-sequence-status`, `set-sequence-step-status`, `set-automation-status` and `set-visual-automation-status` need two calls:
 
 1. The first call saves nothing. It returns a preview with `applied` set to `false`. The preview shows the change, the contacts and mails that it affects, `effects`, and `warnings`.
 2. The assistant shows the preview to the user.
@@ -185,7 +219,9 @@ The scheduler can start the send of a newsletter between the preview and the con
 - `The send already started, so the newsletter was not scheduled.`
 - `The send already started, so the newsletter did not go back to draft.`
 
-These tools run the same checks as the dashboard. For example, a sequence cannot go live if the account cannot send email. A step cannot go live without a subject or a body. A newsletter without a sender identity cannot get a schedule.
+`delete-tag`, `delete-project` and `delete-topic` always need the same two calls. `update-segment`, `update-list` and `update-email-template-tool` need them only when the change affects live mail or an audience. The [tools reference](tools-reference.md) gives the rule of each tool.
+
+The tools that change a status run the same checks as the dashboard. For example, a sequence cannot go live if the account cannot send email. A step cannot go live without a subject or a body. A newsletter without a sender identity cannot get a schedule.
 
 WARNING: Do not let an assistant send `confirm_live` before the user confirms. The server does not store the preview. A call with `confirm_live` set to `true` applies the change at once, also without a preview first.
 

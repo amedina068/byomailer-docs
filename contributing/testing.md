@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Run the PHP tests, the JavaScript tests, the code style checks, the static analysis, the SSR smoke test and the load tests of BYOMailer.
+description: Run the PHP tests, the JavaScript tests, the code style checks, the static analysis and the load tests of BYOMailer.
 order: 3
 ---
 
@@ -24,7 +24,6 @@ For the local setup, read [Development setup](development-setup.md).
 | API documentation | `composer api-docs` | Yes |
 | ESLint on all files | `npx eslint <files>` | No |
 | Prettier on all files | `npm run format:check` | No |
-| SSR smoke test | `npm run test:ssr` | No |
 | Load tests | `k6 run tests/load/<file>.js` | No |
 
 ## PHP tests
@@ -46,10 +45,6 @@ php artisan test --compact --filter=test_it_refuses_to_run_when_a_user_already_e
 
 `composer test` clears the configuration cache, runs Pint in test mode, and runs `php artisan test --parallel`.
 
-### Server-side rendering in the tests
-
-`npm run build` writes the SSR bundle to `bootstrap/ssr/ssr.js`. `phpunit.xml` sets `INERTIA_SSR_ENABLED=false`, so the PHP tests do not use the bundle. They pass while `bootstrap/ssr` exists.
-
 ### The test environment
 
 `phpunit.xml` sets the test environment:
@@ -62,7 +57,6 @@ php artisan test --compact --filter=test_it_refuses_to_run_when_a_user_already_e
 | `CACHE_STORE` | `array` |
 | `SESSION_DRIVER` | `array` |
 | `MAIL_MAILER` | `array` |
-| `INERTIA_SSR_ENABLED` | `false` |
 
 The tests use SQLite. Production uses SQLite by default, or MySQL in the Compose stack with the `mysql` profile. Do not write SQL that works on one engine only.
 
@@ -147,25 +141,7 @@ The Vue code imports route helpers from `@/routes` and `@/actions`. Wayfinder ge
 
 The JavaScript job checks out the full Git history, because `npm run lint:changed` compares the branch with `main`. The API documentation job fails when the committed OpenAPI document or the Postman files are not current. Read [OpenAPI and Postman](../api/openapi.md).
 
-The CI does not run ESLint and Prettier on the files that the branch does not change. It also does not run the SSR smoke test or the load tests.
-
-## SSR smoke test
-
-`tests/Ssr/render-smoke.mjs` makes sure that the SSR bundle can render a page. A clean `vite build --ssr` does not prove this.
-
-1. Build the frontend:
-
-   ```bash
-   npm run build
-   ```
-
-2. Run the smoke test:
-
-   ```bash
-   npm run test:ssr
-   ```
-
-The script starts `node bootstrap/ssr/ssr.js` on port 13714. It asks the bundle to render the `Welcome` page. If the body has fewer than 1000 characters or no HTML tags, the test fails.
+The CI does not run ESLint and Prettier on the files that the branch does not change. It also does not run the load tests.
 
 ## Load tests
 
