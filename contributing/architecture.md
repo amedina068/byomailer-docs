@@ -54,7 +54,7 @@ The Docker image uses SQLite, the `database` queue, and the `file` cache in prod
 | `resources/js/components`, `composables`, `layouts` | The shared Vue code |
 | `resources/js/actions`, `resources/js/routes`, `resources/js/wayfinder` | Route helpers that Wayfinder makes. Git ignores these folders. |
 | `database/` | The migrations, the factories and the seeders |
-| `tests/` | `Unit/`, `Feature/`, `Concerns/`, `Ssr/` and `load/`. Read [Testing](testing.md). |
+| `tests/` | `Unit/`, `Feature/`, `Concerns/` and `load/`. Read [Testing](testing.md). |
 | `public/docs/` | `openapi.json` and `api-documentation.md` |
 | `deploy/` | Files for the Docker image |
 
