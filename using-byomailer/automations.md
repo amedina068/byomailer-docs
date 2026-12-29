@@ -15,7 +15,7 @@ BYOMailer has two kinds of automations:
 | Automation | **Automations** | One trigger and its actions, in a form. |
 | Visual automation | **Visual Automations** | A workflow on a canvas, with conditions, delays and branches. |
 
-An automation belongs to the team member who made it. The lists, tags and sequences in it must belong to the same team member.
+An automation belongs to your account, and your team members see it. The records that it uses, for example lists, tags and sequences, must belong to the same account.
 
 ## Automations
 
@@ -96,7 +96,7 @@ A visual automation is a workflow on a canvas. The workflow has nodes and the li
 
 | Node | What it does |
 |---|---|
-| Trigger | Starts the workflow. A workflow must have exactly one trigger. |
+| Trigger | Starts the workflow. A workflow has 1 to 5 triggers. Each trigger is an entry point with its own path. |
 | Action | Does one action on the contact. |
 | Condition | Checks the contact and continues on the `yes` branch or the `no` branch. |
 | Delay | Waits for a time before it continues. |
@@ -111,9 +111,15 @@ A visual automation is a workflow on a canvas. The workflow has nodes and the li
 | `removed_tag` | Tag removed |
 | `added_to_sequence` | Added to sequence |
 | `sequence_finished` | Sequence finished |
+| `attribute_changed` | Custom attribute changed |
+| `contact_subscribed` | Contact subscribed |
+| `contact_resubscribed` | Contact resubscribed |
+| `api` | API call |
 | `link_clicked` | Link clicked |
 
-The **Link clicked** trigger takes a link name, not a list, tag or sequence. See [Link clicks](link-clicks.md).
+- **Custom attribute changed** takes the name of an attribute. With no name, it starts for each attribute.
+- **Link clicked** takes a link name. The name is necessary. See [Link clicks](link-clicks.md).
+- **API call** starts when your code sends a request for a contact. See [Start a visual automation for a contact](../api/visual-automations.md#start-a-visual-automation-for-a-contact).
 
 #### Actions
 
@@ -124,6 +130,12 @@ The **Link clicked** trigger takes a link name, not a list, tag or sequence. See
 | `add_list` | Add to list | Adds the contact to the list. |
 | `remove_list` | Remove from list | Removes the contact from the list. |
 | `add_sequence` | Add to sequence | Adds the contact to the sequence, then waits. See below. |
+| `remove_from_sequence` | Remove from sequence | Ends the sequence for the contact and skips its pending mails. |
+| `send_email` | Send email | Sends one email to the contact. See below. |
+| `set_attribute` | Set attribute | Saves a value in a custom attribute of the contact. |
+| `webhook` | Send webhook | Sends the contact data to an `https` address. See below. |
+| `start_automation` | Start another automation | Adds the contact to another live visual automation. |
+| `exit_automation` | Exit automation | Ends the workflow for the contact. |
 | `unsubscribe_contact` | Unsubscribe contact | Unsubscribes the contact and ends the workflow for the contact. |
 
 After the action **Add to sequence**, the workflow waits until the contact completes the sequence. The workflow continues at once in these cases:
@@ -131,6 +143,16 @@ After the action **Add to sequence**, the workflow waits until the contact compl
 - The contact is not in the sequence, for example because the sequence filters did not match.
 - The sequence has no live step.
 - The contact already got the last live step, or skipped it.
+
+You write the email of a **Send email** action in the workflow. The email needs a subject, content and a verified sender before the workflow goes live. If the email of a contact fails, the workflow ends for that contact.
+
+A **Send webhook** action sends a signed `POST` request to a public address. The workflow does not wait for the response. If the request fails, BYOMailer tries again two times. To get the signing secret, save the visual automation, then click **Copy signing secret** in the node. The signature has the same format as for a webhook endpoint. See [Verify the signature](webhooks.md#verify-the-signature).
+
+**Start another automation** skips the contact in these cases:
+
+- The other visual automation is not live.
+- The contact entered the other visual automation in the last 10 minutes.
+- The re-entry setting of the other visual automation does not let the contact enter again.
 
 #### Conditions
 
@@ -144,34 +166,101 @@ After the action **Add to sequence**, the workflow waits until the contact compl
 | `not_subscribed_to_topic` | Not subscribed to topic |
 | `in_sequence` | In sequence |
 | `not_in_sequence` | Not in sequence |
+| `opened_email` | Opened an email |
+| `clicked_email` | Clicked an email |
+| `attribute` | Attribute matches |
+| `in_segment` | In segment |
+| `not_in_segment` | Not in segment |
+| `random_split` | Random split |
+
+- **Opened an email** and **Clicked an email** look back 1 to 365 days. You can select a sequence, and then only the mails of that sequence count.
+- **Attribute matches** compares a custom attribute with a value.
+- **Random split** sends a percentage of the contacts, 1 to 99, to the `yes` branch.
 
 #### Delays
 
-A delay node has a duration of 1 or more, and a unit: `minutes`, `hours` or `days`.
+A delay node has a duration of 1 or more, and a unit: `minutes`, `hours` or `days`. The maximum is 365 days.
+
+### Goals and exit conditions
+
+A visual automation can have goals and exit conditions. These rules end the workflow for a contact before the last node:
+
+- A goal ends the workflow for a contact as a conversion.
+- An exit condition ends the workflow for a contact with no conversion.
+
+Each rule has a type and a tag, list, topic or sequence of your account:
+
+| Rule | Label | The contact meets the rule when the contact |
+|---|---|---|
+| `has_tag` | Has tag | has the tag. |
+| `in_list` | In list | is in the list. |
+| `subscribed_to_topic` | Subscribed to topic | is subscribed to the topic and did not unsubscribe from it. |
+| `in_sequence` | In sequence | is in the sequence. |
+
+A workflow can have 10 goals and 10 exit conditions. BYOMailer stores them in the workflow, in the `goals` and `exit_conditions` keys.
+
+To add a rule:
+
+1. Open the visual automation.
+2. If the visual automation is live, pause it.
+3. Below the canvas, in **Goals** or in **Exit conditions**, click **Add**.
+4. Select the type and the value.
+5. Save.
+
+When a contact meets a rule, BYOMailer does these steps:
+
+1. It skips the remaining nodes of the contact. The contact gets no more actions from the workflow.
+2. It ends the enrollment and stores the reason: `goal` or `exit_condition`.
+
+BYOMailer checks the rules before each node. It also checks them every minute for each contact that waits in a delay node or after **Add to sequence**. If a contact meets a goal and an exit condition at the same time, the goal wins.
+
+A sequence that the workflow started does not stop when the contact leaves the workflow. To stop the sequence emails for these contacts, use the sequence filters. See [Sequences](sequences.md).
+
+The re-entry setting decides if a contact that left at a goal or at an exit condition can enter again. See [Re-entry](#re-entry).
+
+You cannot delete a list or a topic that a goal or an exit condition uses. Remove the rule first.
+
+### Re-entry
+
+The **Re-entry** setting decides if a contact can enter the workflow again:
+
+| Setting | Effect |
+|---|---|
+| **Only one time** | A contact enters one time only. This is the default. |
+| **Again after the contact leaves** | A contact can enter again after its earlier run ends. You can set a wait of 0 to 365 days. |
+
+A contact is never in the same workflow two times at once.
 
 ### Build a visual automation
 
 1. Open **Visual Automations** and create a visual automation.
 2. Enter a name.
-3. Add a trigger node and select its value.
+3. Add one trigger node or more, and select the value of each one.
 4. Add action, condition and delay nodes. Connect them with lines.
 5. Save.
 
 BYOMailer does not save the workflow in these cases:
 
-- The workflow has no trigger: `A workflow must have a trigger node.`
-- The workflow has more than one trigger: `A workflow can only have one trigger node.`
+- The workflow has no trigger or more than 5 triggers: `A workflow must have 1 to 5 triggers.`
+- Two lines end at the same node, or the lines make a loop.
 - A line points to a node that does not exist.
-- A node uses a tag, list, topic or sequence that does not belong to you.
-- An **Add to sequence** node uses a sequence that is not live.
+- A node uses a tag, list, topic, sequence or segment that does not belong to your account.
+- The workflow has more than 10 goals or more than 10 exit conditions.
+- A goal or an exit condition uses a tag, list, topic or sequence that is deleted or does not belong to your account.
 
 ### Statuses
 
-A visual automation has the status `draft` or `live`. A new visual automation has the status `draft`. To go live, all the sequences of its **Add to sequence** nodes must be live.
+A visual automation has the status `draft` or `live`. A new visual automation has the status `draft`. Before a visual automation goes live, BYOMailer checks these conditions:
+
+- Each trigger has a node after it.
+- The sequences of its **Add to sequence** nodes are live.
+- The email of each **Send email** node has a subject, content and a verified sender.
+
+You cannot change the workflow of a live visual automation. Pause it first.
 
 ### How a contact enters a workflow
 
-A queued listener enrolls the contact when its trigger event occurs:
+A contact enters when its trigger event occurs:
 
 | Trigger | Event |
 |---|---|
@@ -181,14 +270,19 @@ A queued listener enrolls the contact when its trigger event occurs:
 | `removed_tag` | The contact loses the tag. |
 | `added_to_sequence` | The contact joins the sequence. |
 | `sequence_finished` | The contact finishes the sequence. |
+| `attribute_changed` | A custom attribute of the contact changes. |
+| `contact_subscribed` | The contact confirms the subscription to a list for the first time. |
+| `contact_resubscribed` | An unsubscribed contact subscribes again. |
+| `link_clicked` | The contact clicks a link with this name. |
+| `api` | A request to the REST API names the contact. |
 
 Only live workflows of the account of the contact enroll the contact. A trigger without a value matches each list, tag or sequence. The listeners run on the `automations` queue, so the queue worker must run.
 
 ### How a workflow runs
 
-Each contact in a workflow has one enrollment. A contact can be in a workflow only one time.
+Each run of a contact in a workflow is one enrollment. A contact has at most one active enrollment in a workflow.
 
-Every minute, the scheduler runs `visual-automations:process`. The command finds the enrollments of live workflows that have a step ready to run. It puts one job for each enrollment on the queue.
+Every minute, the scheduler runs `visual-automations:process`. The command finds the enrollments of live workflows that have a step ready to run. It also finds the enrollments whose contact meets a goal or an exit condition. It puts one job for each enrollment on the queue.
 
 The job moves the contact through the nodes:
 
@@ -197,8 +291,16 @@ The job moves the contact through the nodes:
 3. A delay node waits until its time is over.
 4. When the contact has no more nodes, the enrollment is complete.
 
-If the contact unsubscribes, BYOMailer ends the enrollment and skips the remaining nodes.
+If the contact unsubscribes, BYOMailer ends the enrollment and skips the remaining nodes. If the contact meets a goal or an exit condition, BYOMailer does the same. See [Goals and exit conditions](#goals-and-exit-conditions).
 
 If you pause a workflow, the steps of its contacts wait. They continue when the workflow is live again.
 
-The page of a workflow shows the number of contacts that wait at each node. The **Contacts** page of a workflow lists the enrolled contacts.
+The page of a workflow shows the number of contacts that wait at each node. The **Contacts** page of a workflow lists the enrolled contacts. It has these filters:
+
+| Filter | Contacts |
+|---|---|
+| All contacts | Each contact that entered the workflow. |
+| Active | The contacts that are in the workflow now. |
+| Completed | The contacts that left the workflow: at the end, at a goal, at an exit condition, or when they unsubscribed. |
+| Converted | The contacts that met a goal. |
+| Exited | The contacts that met an exit condition. |

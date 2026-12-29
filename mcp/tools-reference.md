@@ -8,7 +8,7 @@ order: 3
 
 # MCP tools reference
 
-The BYOMailer MCP server has 45 tools. This page lists them in the order that `tools/list` returns them.
+The BYOMailer MCP server has 81 tools. This page lists them in the order that `tools/list` returns them.
 
 A script makes this page from the tool classes in `app/Mcp/Tools`. Each description is the text that the server sends to the agent.
 
@@ -47,6 +47,19 @@ Read [the MCP overview](overview.md) for the workflow and the error format.
 | [`list-contact-mails-tool`](#list-contact-mails-tool) | List Contact Mails Tool | Yes | - |
 | [`contact-mail-details-tool`](#contact-mail-details-tool) | Contact Mail Details Tool | Yes | - |
 | [`create-tag-tool`](#create-tag-tool) | Create Tag Tool | - | - |
+| [`create-project`](#create-project) | Create Project Tool | - | - |
+| [`create-segment`](#create-segment) | Create Segment Tool | - | - |
+| [`delete-project`](#delete-project) | Delete Project Tool | - | - |
+| [`delete-tag`](#delete-tag) | Delete Tag Tool | - | - |
+| [`list-contact-attributes`](#list-contact-attributes) | List Contact Attributes Tool | Yes | - |
+| [`list-projects`](#list-projects) | List Projects Tool | Yes | - |
+| [`list-segments`](#list-segments) | List Segments Tool | Yes | - |
+| [`list-tags`](#list-tags) | List Tags Tool | Yes | - |
+| [`rename-tag`](#rename-tag) | Rename Tag Tool | - | - |
+| [`set-segment-archived`](#set-segment-archived) | Set Segment Archived Tool | - | - |
+| [`update-contact-attribute-default`](#update-contact-attribute-default) | Update Contact Attribute Default Tool | - | - |
+| [`update-project`](#update-project) | Update Project Tool | - | - |
+| [`update-segment`](#update-segment) | Update Segment Tool | - | - |
 | [`find-contact`](#find-contact) | Find Contact Tool | Yes | - |
 | [`list-contacts`](#list-contacts) | List Contacts Tool | Yes | - |
 | [`create-contact`](#create-contact) | Create Contact Tool | - | - |
@@ -54,17 +67,40 @@ Read [the MCP overview](overview.md) for the workflow and the error format.
 | [`add-tags-to-contact`](#add-tags-to-contact) | Add Tags To Contact Tool | - | - |
 | [`remove-contact-from-list`](#remove-contact-from-list) | Remove Contact From List Tool | - | - |
 | [`bulk-update-contacts`](#bulk-update-contacts) | Bulk Update Contacts Tool | - | - |
+| [`list-lists`](#list-lists) | List Lists Tool | Yes | - |
+| [`create-list`](#create-list) | Create List Tool | - | - |
+| [`update-list`](#update-list) | Update List Tool | - | - |
+| [`create-topic`](#create-topic) | Create Topic Tool | - | - |
+| [`update-topic`](#update-topic) | Update Topic Tool | - | - |
+| [`delete-topic`](#delete-topic) | Delete Topic Tool | - | - |
 | [`list-email-identities-tool`](#list-email-identities-tool) | List Email Identities Tool | Yes | - |
 | [`email-identity-details-tool`](#email-identity-details-tool) | Email Identity Details Tool | Yes | - |
 | [`create-email-identity-tool`](#create-email-identity-tool) | Create Email Identity Tool | - | - |
 | [`refresh-email-identity-status-tool`](#refresh-email-identity-status-tool) | Refresh Email Identity Status Tool | - | - |
 | [`update-email-identity-tracking-tool`](#update-email-identity-tracking-tool) | Update Email Identity Tracking Tool | - | - |
+| [`update-email-identity-reply-to-tool`](#update-email-identity-reply-to-tool) | Update Email Identity Reply To Tool | - | - |
+| [`update-email-identity-link-domain-tool`](#update-email-identity-link-domain-tool) | Update Email Identity Link Domain Tool | - | - |
+| [`check-email-identity-link-domain-tool`](#check-email-identity-link-domain-tool) | Check Email Identity Link Domain Tool | - | - |
+| [`list-email-templates-tool`](#list-email-templates-tool) | List Email Templates Tool | Yes | - |
+| [`email-template-content-tool`](#email-template-content-tool) | Email Template Content Tool | Yes | - |
+| [`create-email-template-tool`](#create-email-template-tool) | Create Email Template Tool | - | - |
+| [`update-email-template-tool`](#update-email-template-tool) | Update Email Template Tool | - | - |
 | [`list-automations`](#list-automations) | List Automations Tool | Yes | - |
 | [`automation-details`](#automation-details) | Automation Details Tool | Yes | - |
 | [`view-automation-options`](#view-automation-options) | View Automation Options Tool | Yes | - |
 | [`create-automation`](#create-automation) | Create Automation Tool | - | - |
 | [`update-automation`](#update-automation) | Update Automation Tool | - | - |
 | [`set-automation-status`](#set-automation-status) | Set Automation Status Tool | - | - |
+| [`list-visual-automations`](#list-visual-automations) | List Visual Automations Tool | Yes | - |
+| [`visual-automation-details`](#visual-automation-details) | Visual Automation Details Tool | Yes | - |
+| [`view-visual-automation-options`](#view-visual-automation-options) | View Visual Automation Options Tool | Yes | - |
+| [`create-visual-automation`](#create-visual-automation) | Create Visual Automation Tool | - | - |
+| [`update-visual-automation`](#update-visual-automation) | Update Visual Automation Tool | - | - |
+| [`set-visual-automation-status`](#set-visual-automation-status) | Set Visual Automation Status Tool | - | - |
+| [`visual-automation-emails`](#visual-automation-emails) | Visual Automation Emails Tool | Yes | - |
+| [`save-visual-automation-email`](#save-visual-automation-email) | Save Visual Automation Email Tool | - | - |
+| [`view-account-profile-tool`](#view-account-profile-tool) | View Account Profile Tool | Yes | - |
+| [`update-account-profile-tool`](#update-account-profile-tool) | Update Account Profile Tool | - | - |
 
 ## list-newsletters-tool
 
@@ -141,14 +177,15 @@ This tool takes no arguments.
 
 **Create Newsletter Tool**
 
-> Create a draft newsletter for the authenticated account. Drafts are never sent. Schedule a draft with schedule-newsletter after the user confirms. Optionally attach a sender (email_identity_id), template (email_template_id), audience filters and content_variables (the default value of each {{ variable }}). Use view-newsletter-filters-tool to build the filters array and calculate-newsletter-contacts-tool to preview the audience size first. Returns the new newsletter id and status.
+> Create a draft newsletter for the authenticated account. Drafts are never sent. Schedule a draft with schedule-newsletter after the user confirms. Write the body as markdown_content (preferred: the server converts it to styled HTML) or as html_content. Optionally attach a sender (email_identity_id), template (email_template_id), audience filters and content_variables (the default value of each {{ variable }}). Use view-newsletter-filters-tool to build the filters array and calculate-newsletter-contacts-tool to preview the audience size first. Returns the new newsletter id and status.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
 | `title` | string | No |  | Internal title for the newsletter. Defaults to "Untitled newsletter". |
 | `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
 | `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. |
+| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `email_identity_id` | integer | No |  | Verified sender identity id to send from. Required before the draft can be scheduled or test-mailed. |
 | `email_template_id` | integer | No |  | Optional email template id to wrap the content. |
 | `filters` | array of object | No |  | Audience targeting filters. Omit to target every active contact. |
@@ -164,7 +201,7 @@ This tool takes no arguments.
 
 **Update Newsletter Tool**
 
-> Update a draft or scheduled newsletter for the authenticated account. A scheduled newsletter is live: it sends to real contacts at its scheduled time, so the tool refuses the change until you ask the user to confirm and call it again with confirm_live set to true. A newsletter that is sending or already sent is locked and this tool returns an error. The status never changes here: use schedule-newsletter to schedule or unschedule. Pass content_variables to replace the default value of each {{ variable }}. Only the fields you pass are changed; omitted fields keep their current values. Use view-newsletter-filters-tool to build the filters array and calculate-newsletter-contacts-tool to preview the audience size first. Returns the newsletter id and status.
+> Update a draft or scheduled newsletter for the authenticated account. A scheduled newsletter is live: it sends to real contacts at its scheduled time, so the tool refuses the change until you ask the user to confirm and call it again with confirm_live set to true. A newsletter that is sending or already sent is locked and this tool returns an error. The status never changes here: use schedule-newsletter to schedule or unschedule. Write a new body as markdown_content (preferred: the server converts it to styled HTML) or as html_content. Pass content_variables to replace the default value of each {{ variable }}. Only the fields you pass are changed; omitted fields keep their current values. Use view-newsletter-filters-tool to build the filters array and calculate-newsletter-contacts-tool to preview the audience size first. Returns the newsletter id and status.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
@@ -172,7 +209,8 @@ This tool takes no arguments.
 | `title` | string | No |  | Internal title for the newsletter. |
 | `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
 | `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. |
+| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `email_identity_id` | integer | No |  | Verified sender identity id to send from. Required before the draft can be scheduled or test-mailed. |
 | `email_template_id` | integer | No |  | Optional email template id to wrap the content. |
 | `filters` | array of object | No |  | Audience targeting filters. Omit to target every active contact. |
@@ -262,7 +300,7 @@ This tool takes no arguments.
 
 **Create Sequence Step Tool**
 
-> Add a draft step to an existing sequence. Steps are always created as drafts. Activate a step with set-sequence-step-status after the user confirms. Set how long after the previous step it sends with delay_type (days or hours) and delay_days. Optionally pass step filters: a contact who does not match them skips this step only. Find the sequence id with list-sequences-tool and a verified sender with view-newsletter-filters-tool. Returns the new step id and status.
+> Add a draft step to an existing sequence. Steps are always created as drafts. Activate a step with set-sequence-step-status after the user confirms. Set how long after the previous step it sends with delay_type (days or hours) and delay_days. Write the body as markdown_content (preferred: the server converts it to styled HTML) or as html_content. Optionally pass step filters: a contact who does not match them skips this step only. Find the sequence id with list-sequences-tool and a verified sender with view-newsletter-filters-tool. Returns the new step id and status.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
@@ -272,7 +310,8 @@ This tool takes no arguments.
 | `email_identity_id` | integer | Yes |  | Verified sender identity id to send this step from. |
 | `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
 | `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. |
+| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `filters` | array of object | No |  | Step filters. A contact who does not match them skips only this step and moves on to the next step. The sequence filters still apply first. Use view-newsletter-filters-tool to build the array. Omit to send this step to every contact in the sequence. |
 | `filters[].connector` | string | No | `and`, `or` | How this filter joins the previous one. Defaults to "and". |
 | `filters[].category` | string | No | `attributes`, `tags`, `lists`, `topics`, `date`, `engagement`, `location` | The filter category. |
@@ -285,7 +324,7 @@ This tool takes no arguments.
 
 **Update Sequence Step Tool**
 
-> Update a step of a sequence, of any status. A live step sends to real contacts, so the tool refuses the change until you ask the user to confirm and call it again with confirm_live set to true. Draft and paused steps need no confirmation. The status never changes here: use set-sequence-step-status. Only the fields you pass are changed; omitted fields keep their current values. Pair delay_type and delay_days to reschedule the step. Pass filters to replace the step filters (an empty array clears them). Find step ids with sequence-content-tool and a verified sender with view-newsletter-filters-tool. Returns the step id and status.
+> Update a step of a sequence, of any status. A live step sends to real contacts, so the tool refuses the change until you ask the user to confirm and call it again with confirm_live set to true. Draft and paused steps need no confirmation. The status never changes here: use set-sequence-step-status. Only the fields you pass are changed; omitted fields keep their current values. Pair delay_type and delay_days to reschedule the step. Write a new body as markdown_content (preferred: the server converts it to styled HTML) or as html_content. Pass filters to replace the step filters (an empty array clears them). Find step ids with sequence-content-tool and a verified sender with view-newsletter-filters-tool. Returns the step id and status.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
@@ -296,7 +335,8 @@ This tool takes no arguments.
 | `email_template_id` | integer | No |  | Optional email template id to wrap the content. Pass null to remove the template. |
 | `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
 | `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. |
+| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `filters` | array of object | No |  | Step filters. A contact who does not match them skips only this step and moves on to the next step. The sequence filters still apply first. Use view-newsletter-filters-tool to build the array. Pass an empty array to clear the filters. |
 | `filters[].connector` | string | No | `and`, `or` | How this filter joins the previous one. Defaults to "and". |
 | `filters[].category` | string | No | `attributes`, `tags`, `lists`, `topics`, `date`, `engagement`, `location` | The filter category. |
@@ -310,7 +350,7 @@ This tool takes no arguments.
 
 **Set Sequence Status Tool**
 
-> Activate (status "live") or pause (status "draft", or its alias "paused") a sequence. The result returns the stored status: "live" or "draft". A paused sequence has the status "draft". This affects real contacts, so the first call only returns a preview: the change, the enrolled contacts, the pending mails, the live steps and the live automations that add contacts to the sequence. Nothing is saved. Show the preview to the user, and after the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. A sequence sends only through its live steps, so activate the steps with set-sequence-step-status too. The dashboard runs the same checks: activation fails when the account cannot send email. A live step without a {{ unsubscribe_url }} link or a missing postal address never blocks the activation. The preview and the result list them in warnings. Show the warnings to the user. Find sequence ids with list-sequences-tool.
+> Activate (status "live") or pause (status "draft", or its alias "paused") a sequence. The result returns the stored status: "live" or "draft". A paused sequence has the status "draft". This affects real contacts, so the first call only returns a preview: the change, the enrolled contacts, the pending mails, the live steps, and the live automations and visual automations that add contacts to the sequence. Nothing is saved. Show the preview to the user, and after the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. A sequence sends only through its live steps, so activate the steps with set-sequence-step-status too. The dashboard runs the same checks: activation fails when the account cannot send email. A live step without a {{ unsubscribe_url }} link or a missing postal address never blocks the activation. The preview and the result list them in warnings. Show the warnings to the user. Find sequence ids with list-sequences-tool.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
@@ -466,6 +506,156 @@ This tool takes no arguments.
 | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  | Name for the tag. Must be unique within the account. |
 
+## create-project
+
+**Create Project Tool**
+
+> Create a project. A project groups newsletters, sequences and automations. Project names are unique per account, and the comparison ignores the letter case. A duplicate name returns a validation error. Returns the new project id and name.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Yes |  | Name of the project. It must be unique in the account. |
+
+## create-segment
+
+**Create Segment Tool**
+
+> Create a saved segment for the authenticated account. A segment is a named set of 1 to 20 filters in the view-newsletter-filters-tool format. Segment names are unique per account. A duplicate name or an invalid filter returns a validation error and saves nothing. A new segment is not in use, so it sends no mail. Returns the segment with its contacts_count, which includes unsubscribed contacts.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Yes |  | Name of the segment. It must be unique in the account. Maximum 255 characters. |
+| `description` | string | No |  | Optional description of the segment. Maximum 1000 characters. |
+| `filters` | array of object | Yes |  | Segment filters, 1 to 20. Use view-newsletter-filters-tool to build the array. |
+| `filters[].connector` | string | No | `and`, `or` | How this filter joins the previous one. Defaults to "and". |
+| `filters[].category` | string | No | `attributes`, `tags`, `lists`, `topics`, `date`, `engagement`, `location` | The filter category. |
+| `filters[].mode` | string | No | `all`, `any`, `none` | Match mode for attributes/tags/lists/topics (location uses any\|none). |
+| `filters[].operator` | string | No |  | Operator for date or engagement filters. |
+| `filters[].field` | string | No |  | Field for location filters: country or timezone. |
+| `filters[].values` | array | No |  | Filter values. Shape depends on category — see view-newsletter-filters-tool. |
+
+## delete-project
+
+**Delete Project Tool**
+
+> Delete a project. The newsletters, sequences and automations in the project stay, but they are no longer in the project. The first call saves nothing. It returns a preview with the number of records in the project. Show the preview to the user, and after the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. Find project ids with list-projects.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `project_id` | integer | Yes |  | Id of the project. Use list-projects to find project ids. |
+| `confirm_live` | boolean | No |  | Leave it out to get a preview. Set it to true only after the user confirms the preview. |
+
+## delete-tag
+
+**Delete Tag Tool**
+
+> Delete a tag and remove it from each contact. The removal runs the live automations that start when a contact loses the tag, and it can change the audience of live sequences. The first call saves nothing. It returns a preview with the contacts that have the tag and the live automations that the removal starts. Show the preview to the user, and after the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. If a saved filter of a newsletter that can still send, a sequence, a sequence step or a segment uses the tag, the delete is refused, as in the dashboard. If the trigger, a condition or an action of an automation or a visual automation uses the tag, the delete is refused too. Find tag ids with list-tags.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `tag_id` | integer | Yes |  | Id of the tag. Use list-tags to find tag ids. |
+| `confirm_live` | boolean | No |  | Leave it out to get a preview. Set it to true only after the user confirms the preview. |
+
+## list-contact-attributes
+
+**List Contact Attributes Tool**
+
+> List the custom contact attribute keys of the account, sorted by name, with the default value of each key. A {{ variable }} placeholder with the same name shows the default value when a contact has no value for the key. default_value is null when the key has no default. Use the id with update-contact-attribute-default.
+
+This tool takes no arguments.
+
+## list-projects
+
+**List Projects Tool**
+
+> List the projects of the account, newest first. A project groups newsletters, sequences and automations. Each project has its id, its name and the number of newsletters, sequences, automations and visual automations in it. Use the id with update-project or delete-project. The list has no pagination.
+
+This tool takes no arguments.
+
+## list-segments
+
+**List Segments Tool**
+
+> List the saved segments of the authenticated account, newest first. A segment is a saved set of filters in the view-newsletter-filters-tool format. Newsletters and sequences can use a segment as their audience. Each segment includes its id, name, description, filters, archived state and contacts_count. contacts_count includes unsubscribed contacts, the same as the dashboard. newsletters_count and sequences_count tell how many newsletters and sequences use the segment. By default the tool lists only the segments that are not archived. Set status to "archived" or "all" to see the others.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `status` | string | No | `active`, `archived`, `all` | "active" (default) lists the segments that are not archived. "archived" lists the archived segments. "all" lists both. |
+| `search` | string | No |  | Optional search on the segment name. Case does not matter. |
+| `limit` | integer | No |  | Maximum number of segments to return (1-100, default 25). |
+
+## list-tags
+
+**List Tags Tool**
+
+> List the tags of the account, newest first. Each tag has its id, its name and the number of contacts that have it. Use the id with rename-tag or delete-tag. The list has no pagination.
+
+This tool takes no arguments.
+
+## rename-tag
+
+**Rename Tag Tool**
+
+> Rename a tag. Tag names are unique per account, so a name that another tag has returns a validation error. Tag filters select tags by name. If a saved filter of a newsletter that can still send, a sequence, a sequence step or a segment uses the tag, the rename is refused. Find tag ids with list-tags.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `tag_id` | integer | Yes |  | Id of the tag. Use list-tags to find tag ids. |
+| `name` | string | Yes |  | The new name. It must be unique in the account. |
+
+## set-segment-archived
+
+**Set Segment Archived Tool**
+
+> Archive or restore a saved segment of the authenticated account. Set archived to true to archive the segment, or to false to restore it. An archived segment is not in the dashboard pickers and not in the default list-segments result. Newsletters and sequences that use the segment keep its filters, so this change sends no mail and stops no mail. It needs no confirmation. Find segment ids with list-segments.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `segment_id` | integer | Yes |  | Id of the segment. Use list-segments to find segment ids. |
+| `archived` | boolean | Yes |  | true archives the segment. false restores it. |
+
+## update-contact-attribute-default
+
+**Update Contact Attribute Default Tool**
+
+> Set or clear the default value of one custom contact attribute key. A {{ variable }} placeholder with the same name shows the default value when a contact has no value for the key. Send null or an empty string to clear the default. The contact values do not change. Find attribute ids with list-contact-attributes.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `attribute_id` | integer | Yes |  | Id of the attribute key. Use list-contact-attributes to find attribute ids. |
+| `default_value` | string or null | Yes |  | The new default value, at most 255 characters. Send null or an empty string to clear the default. |
+
+## update-project
+
+**Update Project Tool**
+
+> Rename a project. Project names are unique per account, and the comparison ignores the letter case. A name that another project has returns a validation error. Find project ids with list-projects.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `project_id` | integer | Yes |  | Id of the project. Use list-projects to find project ids. |
+| `name` | string | Yes |  | The new name. It must be unique in the account. |
+
+## update-segment
+
+**Update Segment Tool**
+
+> Update a saved segment of the authenticated account. Only the fields that you pass change. Pass filters to replace all the filters of the segment: 1 to 20 filters in the view-newsletter-filters-tool format. Newsletters and sequences that use the segment read its filters when they send. If the new filters change the audience of a scheduled or sending newsletter or a live sequence, the first call saves nothing and returns a preview. The preview has the current and new filters, the current and new contact counts, the live newsletters and sequences, and the effects. Show the preview to the user. After the user confirms, call the tool again with the same arguments and confirm_live set to true. A change to the name or the description only needs no confirmation. Find segment ids with list-segments.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `segment_id` | integer | Yes |  | Id of the segment to update. Use list-segments to find segment ids. |
+| `name` | string | No |  | New name of the segment. It must be unique in the account. |
+| `description` | string | No |  | New description of the segment. Send null to clear it. |
+| `filters` | array of object | No |  | New segment filters, 1 to 20. The array replaces all the current filters. Use view-newsletter-filters-tool to build it. |
+| `filters[].connector` | string | No | `and`, `or` | How this filter joins the previous one. Defaults to "and". |
+| `filters[].category` | string | No | `attributes`, `tags`, `lists`, `topics`, `date`, `engagement`, `location` | The filter category. |
+| `filters[].mode` | string | No | `all`, `any`, `none` | Match mode for attributes/tags/lists/topics (location uses any\|none). |
+| `filters[].operator` | string | No |  | Operator for date or engagement filters. |
+| `filters[].field` | string | No |  | Field for location filters: country or timezone. |
+| `filters[].values` | array | No |  | Filter values. Shape depends on category — see view-newsletter-filters-tool. |
+| `confirm_live` | boolean | No |  | Set to true only after the user explicitly confirms the change to a live record. A live record affects real contacts now. Leave it out for drafts. |
+
 ## find-contact
 
 **Find Contact Tool**
@@ -561,6 +751,78 @@ This tool takes no arguments.
 | `contacts[].add_to_lists` | array of integer | No |  | List ids to add the contact to. A list that requires opt-in queues the opt-in email. |
 | `contacts[].remove_from_lists` | array of integer | No |  | List ids to remove the contact from. |
 
+## list-lists
+
+**List Lists Tool**
+
+> List the mailing lists of the account, newest first. Each list has its id, name, opt-in setting, opt-in email, contact counts and topics. contacts_count counts all contacts on the list. confirmed_contacts_count counts the contacts that newsletters, sequences and automations select through the list. On a list with opt-in, only the contacts that confirmed the opt-in email count. Each topic has its id, name, description and the number of subscribed contacts. Use the ids with update-list, create-topic, update-topic, delete-topic and add-contact-to-list.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `search` | string | No |  | Optional search in the list name. The search ignores case. |
+| `limit` | integer | No |  | Maximum number of lists to return (1-100, default 25). |
+
+## create-list
+
+**Create List Tool**
+
+> Create a mailing list in the account. A list name is unique in the account. A name that exists returns a validation error. A new list has no opt-in and no topics. To turn on opt-in, use update-list. To add topics, use create-topic. Returns the new list.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Yes |  | Name of the list. It must be unique in the account. |
+
+## update-list
+
+**Update List Tool**
+
+> Update the name and the opt-in settings of a mailing list, with the same rules as the dashboard. Only the fields that you pass change. The other fields keep their current values. On a list with opt-in, a contact that joins the list gets the opt-in email and counts for audiences only after the confirmation. When opt-in is on, the list needs opt_in_subject, opt_in_html_content and opt_in_email_identity_id. The opt-in email fields are saved only when opt-in is on. A change of opt_in_enabled changes which contacts get the mail that selects the list, so it is two calls. The first call saves nothing and returns a preview with the affected contacts and the items that select the list. Show the preview to the user. After the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. A change of the name or of the opt-in email needs no confirmation. Find list ids with list-lists and sender identity ids with list-email-identities-tool.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `list_id` | integer | Yes |  | Id of the list. Find list ids with list-lists. |
+| `name` | string | No |  | New name of the list. It must be unique in the account. |
+| `opt_in_enabled` | boolean | No |  | true turns on opt-in, false turns it off. A change needs the preview and confirm_live. |
+| `opt_in_subject` | string | No |  | Subject of the opt-in email. Necessary when opt-in is on. |
+| `opt_in_html_content` | string | No |  | HTML body of the opt-in email. Put the {{ opt_in_url }} link in it. Necessary when opt-in is on. |
+| `opt_in_email_identity_id` | integer | No |  | Id of the sender identity of the opt-in email. Find ids with list-email-identities-tool. Necessary when opt-in is on. |
+| `confirm_live` | boolean | No |  | Set to true only after the user explicitly confirms the change to a live record. A live record affects real contacts now. Leave it out for drafts. |
+
+## create-topic
+
+**Create Topic Tool**
+
+> Create a topic in a mailing list. A topic is a subject inside one list. A contact can unsubscribe from one topic on the preference page and stay on the list. A topic name is unique in its list. After the create, each contact that counts on the list is subscribed to the topic in the background. Find list ids with list-lists. Returns the new topic.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `list_id` | integer | Yes |  | Id of the list. Find list ids with list-lists. |
+| `name` | string | Yes |  | Name of the topic. It must be unique in the list. |
+| `description` | string | No |  | Optional description that contacts see on the preference page. Maximum 1000 characters. |
+
+## update-topic
+
+**Update Topic Tool**
+
+> Change the name or the description of a topic. Only the fields that you pass change. Pass description null to clear it. A topic name is unique in its list. The subscriptions of the contacts do not change. Find topic ids with list-lists. Returns the topic.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `topic_id` | integer | Yes |  | Id of the topic. Find topic ids with list-lists. |
+| `name` | string | No |  | New name of the topic. It must be unique in the list. |
+| `description` | string | No |  | New description that contacts see on the preference page. Maximum 1000 characters. Pass null to clear it. |
+
+## delete-topic
+
+**Delete Topic Tool**
+
+> Delete a topic and the topic subscriptions of its contacts. The contacts stay on the list. The choices of the contacts that unsubscribed from the topic are deleted too, and the delete cannot be undone. This is two calls. The first call saves nothing and returns a preview with the subscribed and the unsubscribed contacts. Show the preview to the user. After the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. When newsletters, sequences, segments or automations use the topic, the tool refuses the delete and names them. Find topic ids with list-lists.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `topic_id` | integer | Yes |  | Id of the topic. Find topic ids with list-lists. |
+| `confirm_live` | boolean | No |  | Set to true only after the user explicitly confirms the change to a live record. A live record affects real contacts now. Leave it out for drafts. |
+
 ## list-email-identities-tool
 
 **List Email Identities Tool**
@@ -619,6 +881,88 @@ This tool takes no arguments.
 | `email_identity_id` | integer | Yes |  | The id of the sender identity. |
 | `open_tracking_enabled` | boolean | Yes |  | Whether to track opens. |
 | `click_tracking_enabled` | boolean | Yes |  | Whether to track clicks. |
+
+## update-email-identity-reply-to-tool
+
+**Update Email Identity Reply To Tool**
+
+> Set or clear the Reply-To address of a sender identity. Replies to mail from this identity go to this address. Send reply_to_email as null or an empty string to clear the address and the name. A Reply-To name needs a Reply-To email. Find the id with list-email-identities-tool.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `email_identity_id` | integer | Yes |  | The id of the sender identity. |
+| `reply_to_email` | string or null | Yes |  | The Reply-To email address. Send null or an empty string to clear the Reply-To address. |
+| `reply_to_name` | string or null | No |  | Optional Reply-To display name. It needs reply_to_email. |
+
+## update-email-identity-link-domain-tool
+
+**Update Email Identity Link Domain Tool**
+
+> Set or clear the custom link domain of a sender identity. The unsubscribe, preference and opt-in links in mail from this identity then use this domain, for example links.example.com. Send custom_link_domain as null or an empty string to clear it. After you set a domain, the domain owner must publish the CNAME record in dns_records. Then call check-email-identity-link-domain-tool. Links use the domain only after it is verified. Find the id with list-email-identities-tool.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `email_identity_id` | integer | Yes |  | The id of the sender identity. |
+| `custom_link_domain` | string or null | Yes |  | A hostname that you control, for example links.example.com. Send null or an empty string to clear the custom link domain. |
+
+## check-email-identity-link-domain-tool
+
+**Check Email Identity Link Domain Tool**
+
+> Check the DNS and the TLS certificate of the custom link domain of a sender identity, and mark the domain verified when both are live. Call it after the domain owner publishes the CNAME record from update-email-identity-link-domain-tool. A result stays cached for 30 seconds while the domain is pending and for 5 minutes after it is verified. Returns the CNAME record to publish.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `email_identity_id` | integer | Yes |  | The id of the sender identity. |
+
+## list-email-templates-tool
+
+**List Email Templates Tool**
+
+> List the email templates of the authenticated account, newest first. A template is the HTML layout around the content of a newsletter or a sequence step. Archived templates are left out unless archived is true. Returns each id, name, default flag and dates, without the HTML. Read the HTML with email-template-content-tool. Use the id as email_template_id on the newsletter and sequence step tools.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `archived` | boolean | No |  | Set to true to list only the archived templates. Default false. |
+| `is_default` | boolean | No |  | Optional filter: true for the default template only, false for the other templates. |
+| `search` | string | No |  | Optional search against the template name. |
+| `limit` | integer | No |  | Maximum number of templates to return (1-100, default 25). |
+
+## email-template-content-tool
+
+**Email Template Content Tool**
+
+> Show one email template with its HTML. The HTML has one {{ content }} placeholder, where the content of the newsletter or the sequence step goes. live_uses lists the scheduled or sending newsletters and the steps of live sequences that use the template. A change to the template reaches the contacts of these records. Find the id with list-email-templates-tool.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `email_template_id` | integer | Yes |  | The id of the email template. |
+
+## create-email-template-tool
+
+**Create Email Template Tool**
+
+> Create an email template for the authenticated account. The HTML must have exactly one {{ content }} placeholder, where the content of the newsletter or the sequence step goes. The HTML must have an unsubscribe link (href="{{ unsubscribe_url }}"). To save without the link, ask the user and send confirmed_no_unsubscribe as true. The first template of an account becomes the default. Returns the new template id.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Yes |  | The name of the template. |
+| `html_content` | string | Yes |  | The full HTML of the template, with exactly one {{ content }} placeholder. Maximum 500 KB. |
+| `confirmed_no_unsubscribe` | boolean | No |  | Set to true only after the user confirms to save a template without an unsubscribe link. |
+
+## update-email-template-tool
+
+**Update Email Template Tool**
+
+> Update the name or the HTML of an email template. Only the fields that you send change. The HTML must have exactly one {{ content }} placeholder and an unsubscribe link (href="{{ unsubscribe_url }}"), or confirmed_no_unsubscribe set to true after the user confirms. Messages that are not sent yet use the new HTML. If a scheduled or sending newsletter or a step of a live sequence uses the template, the template is live. Then the first call saves nothing and returns a preview with live_uses. Show the preview to the user. After the user confirms, call the tool again with the same arguments and confirm_live set to true.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `email_template_id` | integer | Yes |  | The id of the email template. Find it with list-email-templates-tool. |
+| `name` | string | No |  | The new name of the template. |
+| `html_content` | string | No |  | The new full HTML of the template, with exactly one {{ content }} placeholder. Maximum 500 KB. |
+| `confirmed_no_unsubscribe` | boolean | No |  | Set to true only after the user confirms to save HTML without an unsubscribe link. |
+| `confirm_live` | boolean | No |  | Set to true only after the user explicitly confirms the change to a live record. A live record affects real contacts now. Leave it out for drafts. |
 
 ## list-automations
 
@@ -701,3 +1045,157 @@ This tool takes no arguments.
 | `automation_id` | integer | Yes |  | Id of the automation. Use list-automations to discover ids. |
 | `is_live` | boolean | Yes |  | true switches the automation on. false pauses it. |
 | `confirm_live` | boolean | No |  | Set to true only after the user explicitly confirms the change to a live record. A live record affects real contacts now. Leave it out for drafts. |
+
+## list-visual-automations
+
+**List Visual Automations Tool**
+
+> List the visual automations (workflow automations built on the dashboard canvas) of the authenticated account, newest first. Each item has its id, name, status (draft or live), enrolled_count (all contacts that entered it), active_count (contacts in it now) and project_ids. To read the next page, send next_before_id from the result as before_id. Use the id with visual-automation-details, update-visual-automation or set-visual-automation-status.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `status` | string | No | `draft`, `live` | Optional filter: "draft" or "live". |
+| `search` | string | No |  | Optional case-insensitive search against the name. |
+| `limit` | integer | No |  | Maximum number of visual automations to return (1-100, default 25). |
+| `before_id` | integer | No |  | Return only visual automations with an id below this value. Send next_before_id from the previous page. |
+
+## visual-automation-details
+
+**Visual Automation Details Tool**
+
+> Show one visual automation of the authenticated account: its name, status, counts and the whole workflow graph. "steps" describes each node in plain words, with the record name of each tag, list, topic or sequence id (null when the record no longer exists), the next steps, and contacts_now: the number of contacts that wait at the node now. Send "workflow" back to update-visual-automation after you change it. Find ids with list-visual-automations.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `visual_automation_id` | integer | Yes |  | Id of the visual automation. Use list-visual-automations to discover ids. |
+
+## view-visual-automation-options
+
+**View Visual Automation Options Tool**
+
+> Describe the building blocks of a visual automation workflow for the authenticated account: the node types, the trigger, action and condition kinds with the record that each "value" points to, every key of the node "data" object with its rules, the graph rules, the goals and exit conditions, an example workflow, and the tags, lists, topics, sequences and segments of the account with their ids, and the link names that its emails use. Call it before create-visual-automation and update-visual-automation.
+
+This tool takes no arguments.
+
+## create-visual-automation
+
+**Create Visual Automation Tool**
+
+> Create a visual automation for the authenticated account: a workflow graph that starts with 1 to 5 triggers and continues with actions, delays and yes/no conditions. Set reentry to let a contact enter again after it leaves. It is always saved as a draft, so it enrolls no contact. The save runs the same checks as the dashboard. If a check fails, nothing is saved and the error names each step with a problem. Call view-visual-automation-options first for the node types, their settings and the record ids. Switch it on with set-visual-automation-status after the user confirms. Returns the new automation.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Yes |  | Name of the visual automation. |
+| `workflow` | object | Yes |  | The whole workflow graph. It replaces the stored workflow. Call view-visual-automation-options for the node types, their settings and the record ids. |
+| `workflow.nodes` | array of object | No |  | The steps. A workflow has 1 to 5 triggers. Each trigger is an entry point with its own path. |
+| `workflow.nodes[].id` | string | Yes |  | A unique id of the step in this workflow, for example "trigger-1". |
+| `workflow.nodes[].type` | string | Yes | `trigger`, `condition`, `action`, `delay` | The node type. |
+| `workflow.nodes[].position` | object | Yes |  | The place of the step on the dashboard canvas. Put each next step about 200 below the step before it. |
+| `workflow.nodes[].position.x` | number | Yes |  |  |
+| `workflow.nodes[].position.y` | number | Yes |  |  |
+| `workflow.nodes[].data` | object | No |  | The settings of the step. The keys depend on the node type: view-visual-automation-options lists them. |
+| `workflow.edges` | array of object | No |  | The connections between the steps. Send an empty array for a workflow with only a trigger. |
+| `workflow.edges[].id` | string | Yes |  | A unique id of the connection, for example "edge-1". |
+| `workflow.edges[].source` | string | Yes |  | The id of the step before. |
+| `workflow.edges[].target` | string | Yes |  | The id of the next step. |
+| `workflow.edges[].sourceHandle` | string | No | `yes`, `no` | Only for a connection that starts at a condition: the "yes" or the "no" branch. |
+| `workflow.goals` | array of object | No |  | Optional, up to 10. A contact that meets one goal leaves the automation as converted, also from a delay or a sequence wait. |
+| `workflow.goals[].type` | string | Yes | `has_tag`, `in_list`, `subscribed_to_topic`, `in_sequence` |  |
+| `workflow.goals[].value` | integer | Yes |  | The id of the tag, list, topic or sequence. |
+| `workflow.exit_conditions` | array of object | No |  | Optional, up to 10. A contact that meets one exit condition leaves the automation. If a contact meets a goal and an exit condition, the goal wins. |
+| `workflow.exit_conditions[].type` | string | Yes | `has_tag`, `in_list`, `subscribed_to_topic`, `in_sequence` |  |
+| `workflow.exit_conditions[].value` | integer | Yes |  | The id of the tag, list, topic or sequence. |
+| `reentry` | string | No | `never`, `after_exit` | Can a contact enter the automation again? "never" (the default): one time only. "after_exit": again after the earlier run ends. If you do not send it, the stored setting stays. |
+| `reentry_wait_days` | integer | No |  | Only for "after_exit": the minimum number of days since the earlier run ended, from 0 to 365. 0 or null means at once. A save of "never" clears it. |
+
+## update-visual-automation
+
+**Update Visual Automation Tool**
+
+> Change the name, the workflow or the re-entry setting of a draft visual automation of the authenticated account. Only the fields you pass change. A passed workflow replaces the whole stored workflow, so start from the "workflow" of visual-automation-details. A live automation cannot be changed, because the engine runs its workflow now: pause it first with set-visual-automation-status (status "draft"), change it, then switch it on again. The save runs the same checks as the dashboard. If a check fails, nothing is saved and the error names each step with a problem. Returns the updated automation.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `visual_automation_id` | integer | Yes |  | Id of the visual automation to update. Use list-visual-automations to discover ids. |
+| `name` | string | No |  | Name of the visual automation. |
+| `workflow` | object | No |  | The whole workflow graph. It replaces the stored workflow. Call view-visual-automation-options for the node types, their settings and the record ids. |
+| `workflow.nodes` | array of object | No |  | The steps. A workflow has 1 to 5 triggers. Each trigger is an entry point with its own path. |
+| `workflow.nodes[].id` | string | Yes |  | A unique id of the step in this workflow, for example "trigger-1". |
+| `workflow.nodes[].type` | string | Yes | `trigger`, `condition`, `action`, `delay` | The node type. |
+| `workflow.nodes[].position` | object | Yes |  | The place of the step on the dashboard canvas. Put each next step about 200 below the step before it. |
+| `workflow.nodes[].position.x` | number | Yes |  |  |
+| `workflow.nodes[].position.y` | number | Yes |  |  |
+| `workflow.nodes[].data` | object | No |  | The settings of the step. The keys depend on the node type: view-visual-automation-options lists them. |
+| `workflow.edges` | array of object | No |  | The connections between the steps. Send an empty array for a workflow with only a trigger. |
+| `workflow.edges[].id` | string | Yes |  | A unique id of the connection, for example "edge-1". |
+| `workflow.edges[].source` | string | Yes |  | The id of the step before. |
+| `workflow.edges[].target` | string | Yes |  | The id of the next step. |
+| `workflow.edges[].sourceHandle` | string | No | `yes`, `no` | Only for a connection that starts at a condition: the "yes" or the "no" branch. |
+| `workflow.goals` | array of object | No |  | Optional, up to 10. A contact that meets one goal leaves the automation as converted, also from a delay or a sequence wait. |
+| `workflow.goals[].type` | string | Yes | `has_tag`, `in_list`, `subscribed_to_topic`, `in_sequence` |  |
+| `workflow.goals[].value` | integer | Yes |  | The id of the tag, list, topic or sequence. |
+| `workflow.exit_conditions` | array of object | No |  | Optional, up to 10. A contact that meets one exit condition leaves the automation. If a contact meets a goal and an exit condition, the goal wins. |
+| `workflow.exit_conditions[].type` | string | Yes | `has_tag`, `in_list`, `subscribed_to_topic`, `in_sequence` |  |
+| `workflow.exit_conditions[].value` | integer | Yes |  | The id of the tag, list, topic or sequence. |
+| `reentry` | string | No | `never`, `after_exit` | Can a contact enter the automation again? "never" (the default): one time only. "after_exit": again after the earlier run ends. If you do not send it, the stored setting stays. |
+| `reentry_wait_days` | integer | No |  | Only for "after_exit": the minimum number of days since the earlier run ended, from 0 to 365. 0 or null means at once. A save of "never" clears it. |
+
+## set-visual-automation-status
+
+**Set Visual Automation Status Tool**
+
+> Switch a visual automation on (status "live") or off (status "draft"). This affects real contacts, so the first call only returns a preview: the change, the contacts in the automation now, the sequences that it adds contacts to, and warnings. Nothing is saved. Show the preview to the user, and after the user confirms, call the tool again with the same arguments and confirm_live set to true. Never set confirm_live without that confirmation. The dashboard runs the same activation check: a valid workflow, a step after the trigger, and live sequences in each "add_sequence" step. If the check fails, the error lists each problem. A live automation enrolls the contacts that match its trigger from now on. A paused automation enrolls no contact, and the contacts in it wait at their step until it goes live again. Find ids with list-visual-automations.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `visual_automation_id` | integer | Yes |  | Id of the visual automation. Use list-visual-automations to discover ids. |
+| `status` | string | Yes | `draft`, `live` | "live" switches the automation on. "draft" pauses it. |
+| `confirm_live` | boolean | No |  | Set to true only after the user explicitly confirms the change to a live record. A live record affects real contacts now. Leave it out for drafts. |
+
+## visual-automation-emails
+
+**Visual Automation Emails Tool**
+
+> Show the send_email steps of one visual automation of the authenticated account. "steps" has one row for each send_email step, in workflow order, with the email id, the subject and the numbers: sent, delivered, opened, clicked, bounced, unsubscribed and failed. Each number counts distinct contacts. "emails" has the content and the sender of each email. Change an email with save-visual-automation-email.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `visual_automation_id` | integer | Yes |  | Id of the visual automation. Use list-visual-automations to discover ids. |
+
+## save-visual-automation-email
+
+**Save Visual Automation Email Tool**
+
+> Create or change the email of a send_email step of a draft visual automation of the authenticated account. Pass the node id of the step. The step does not have to be in the saved workflow yet. Only the fields you pass change. Send html_content or markdown_content, not both. Then put the returned "id" in the "value" of the send_email step and save the workflow with update-visual-automation. A live automation cannot be changed: pause it first with set-visual-automation-status. Before the automation goes live, the email needs a subject, content and a verified sender. Put {{ unsubscribe_url }} in the content.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `visual_automation_id` | integer | Yes |  | Id of the visual automation. Use list-visual-automations to discover ids. |
+| `node_id` | string | Yes |  | The id of the send_email step in the workflow, for example "action-2". |
+| `subject` | string | No |  | The subject line. {{ variable }} placeholders are allowed. |
+| `preview_text` | string | No |  | The preview text that mail apps show after the subject. |
+| `html_content` | string | No |  | The body of the email as HTML. Put {{ unsubscribe_url }} in a link. |
+| `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
+| `email_identity_id` | integer | No |  | The id of the sender identity. Use list-email-identities-tool to find a verified one. |
+
+## view-account-profile-tool
+
+**View Account Profile Tool**
+
+> Read the account profile: the postal address, the timezone and the sunset rule of the account, and the name of the authenticated user. The postal address, the timezone and the sunset rule apply to the whole team. can_edit tells if this user can change them. If you set include_sunset_preview to true, the result also gives the number of contacts that the next daily sunset run stops mailing. This count scans the contacts, so ask for it only when the user needs it. Change the settings with update-account-profile-tool.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `include_sunset_preview` | boolean | No |  | Set to true to add sunset_preview: the number of contacts that the next daily sunset run stops mailing. It is null when the sunset rule is off. Default false. |
+
+## update-account-profile-tool
+
+**Update Account Profile Tool**
+
+> Change the account settings that apply to the whole team: the postal address, the timezone and the sunset rule. Send only the fields to change. The tool uses the same validation as the Profile page. Only an Admin or an Editor with a write token can use this tool. A Viewer does not see it. The tool cannot change the name, the email or the password of a user. Laws such as CAN-SPAM ask for a postal address in each marketing email. Put {{ postal_address }} in the footer of your templates. The sunset rule stops mail to contacts who did not click in that number of days, at the next daily run. Before you change the sunset rule, show the change to the user and get a confirmation. Read the current values with view-account-profile-tool.
+
+| Argument | Type | Required | Values | Description |
+| --- | --- | --- | --- | --- |
+| `postal_address` | string or null | No |  | The postal address of the sender, up to 500 characters. Templates show it with {{ postal_address }}. Send null or an empty string to remove it. |
+| `timezone` | string | No |  | An IANA timezone, for example "America/Chicago". BYOMailer uses it to schedule newsletters and automations. |
+| `sunset_inactive_days` | integer or null | No |  | Stop mail to contacts who did not click in this number of days, from 30 to 730. Send null to turn the sunset rule off. |
