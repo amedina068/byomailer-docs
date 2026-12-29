@@ -68,6 +68,7 @@ The code of the app is in a separate repository. The docs describe that code, an
 - [Newsletters](api/newsletters.md)
 - [Sequences](api/sequences.md)
 - [Link clicks](api/link-clicks.md)
+- [Visual automations](api/visual-automations.md)
 - [Email templates](api/email-templates.md)
 - [Blocks](api/blocks.md)
 - [Sender identities](api/email-identities.md)
