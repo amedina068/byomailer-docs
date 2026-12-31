@@ -8,7 +8,7 @@ order: 2
 
 The image `ghcr.io/amedina068/byomailer` holds the full app. One container runs the web server, the queue worker, the scheduler and the SES events worker. One volume at `/data` holds the SQLite database, the uploads and the generated secrets. You need no `.env` file, no keys and no database server.
 
-A version tag (`v0.1.0` and later) publishes the image for `linux/amd64` and `linux/arm64`. Before the first tag, build the image from a clone: `docker build -t ghcr.io/amedina068/byomailer .`
+A version tag (`v0.1.0` and later) publishes the image for `linux/amd64` and `linux/arm64`. To build the image from a clone, run `docker build -t ghcr.io/amedina068/byomailer .`
 
 ## Try BYOMailer on your computer
 

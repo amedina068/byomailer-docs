@@ -10,7 +10,7 @@ BYOMailer has SDKs for JavaScript and TypeScript, PHP, Python and Ruby. Each SDK
 
 The status of the SDKs:
 
-- Version 0.2.0 is not released. No version tag exists.
+- Version 0.2.0 is the newest release. Each repository has the tag `v0.2.0`.
 - Each SDK repository on GitHub is public.
 - No SDK is on a package registry yet. There is no package on npm, Packagist, PyPI or RubyGems.
 - Each SDK uses the [MIT license](#license).
@@ -44,7 +44,7 @@ The SDKs differ in some details, for example the names of the error classes and 
 
 ## Install from git
 
-Each command below installs the newest commit of the `main` branch.
+The PHP command installs the newest release tag. The other commands install the newest commit of the `main` branch.
 
 ### JavaScript and TypeScript
 
@@ -66,13 +66,11 @@ Add the GitHub repository to the `composer.json` file of your project:
 }
 ```
 
-Then install the package from the `main` branch:
+Then install the package:
 
 ```bash
-composer require byomailer/byomailer-php:dev-main
+composer require byomailer/byomailer-php
 ```
-
-Give `:dev-main`, because the repository has no version tag.
 
 The repository is public, so Composer needs no token.
 
