@@ -10,6 +10,33 @@ This page lists the changes to BYOMailer that users can see. The newest date is 
 
 A version heading marks the day of a release. The changes in the dated entries below a version heading are part of that version. For developers, `CHANGELOG.md` in the [app repository](https://github.com/amedina068/byomailer/blob/main/CHANGELOG.md) lists the changes to the code for each version.
 
+## December 31, 2026: version 0.3.0
+
+The [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.3.0) lists all the changes. The Docker image is `ghcr.io/amedina068/byomailer:0.3.0`. Before you update, make a backup and read [Upgrading](upgrading.md).
+
+- This version has security corrections. Update as soon as possible, and do the steps of the [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.3.0).
+- A password reset revokes all the API tokens of the user. Create a new token for each integration after a reset.
+- A new email address on the **Profile** page needs the current password.
+- The personal unsubscribe and preferences links of a contact show as `[hidden]` to the team. The links in the emails continue to work.
+- A Viewer cannot make a newsletter draft. A bookmark of `/newsletters/create` opens the list of newsletters.
+- Only an admin can open the email identities, the AWS credentials and the storage settings.
+- One person is one contact, also when the letter case of the email is different. Run `php artisan byomailer:contacts:duplicates` to see the repeated contacts of an old database.
+- The API refuses input that it cannot read, and tells you the reason. Before, it could answer 200 and ignore the input.
+- The page links of the API keep the filters and the page size.
+- Visual automations have a "Send email" step, more triggers, conditions and actions, goals and a re-entry setting. The REST API and the MCP server can build and run them.
+- A "Link clicked" trigger starts an automation when a contact clicks a link with a name. A link report shows the clicks of each link.
+- The API and the MCP tools accept email content in Markdown.
+- The MCP server can manage the account profile, lists, topics, segments, tags, projects, sender settings and email templates.
+- Emails fit phone screens, have shorter HTML and an easier plain text version.
+- The unsubscribe, opt-in and preference pages load correctly on a custom link domain.
+- A custom tracking domain works with one CNAME record in Cloudflare. The Caddy tracking proxy is optional.
+- The app deletes the email logs that are older than 90 days, one time each day. To keep them for a different time, set `EMAIL_LOG_RETENTION_DAYS` before you upgrade. To keep all of them, set it to `0`.
+- The app deletes failed queue jobs after 30 days. If you want to inspect or retry older failed jobs, do so before you upgrade.
+- The dashboard, the newsletter list, the sequence pages and the API are faster on accounts with many contacts. The Docker image uses less memory.
+- BYOMailer requires PHP 8.4.1 or later. The Docker image already has it.
+- The app is easier to read, and to use with a keyboard or a screen reader.
+- `byomailer:status` shows the version of the Docker image.
+
 ## November 25, 2026: version 0.1.0
 
 Version 0.1.0 is the first public release of BYOMailer. The [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.1.0) lists all the changes. The Docker image is `ghcr.io/amedina068/byomailer:0.1.0`. Read [Install with Docker](installation-docker.md).
