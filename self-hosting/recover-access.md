@@ -58,7 +58,9 @@ The new password must obey the same rules as the web form. In production, these 
 
 The command does not reactivate a deactivated user. It shows a reminder when the user is deactivated. The owner must reactivate the user in **Admin > Users**. See [Accounts and registration](accounts-and-registration.md).
 
-The command does not change the API tokens of the user.
+The command revokes all the API tokens of the user. The API, the SDKs and the MCP server refuse the old tokens. Create a new token for each integration in **Settings > API Tokens**.
+
+The "forgot password" form revokes them too. A password change in the account settings keeps them.
 
 ## Show the setup URL: `byomailer:setup-url`
 
