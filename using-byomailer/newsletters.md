@@ -19,7 +19,7 @@ Make sure that these items are ready:
 
 ## The newsletter wizard
 
-Open **Newsletters** and click **New newsletter**. BYOMailer makes a draft and opens the wizard. The wizard has five steps:
+Open **Newsletters** and click **New newsletter**. BYOMailer opens the wizard. The first save of the content makes the draft. The wizard has five steps:
 
 | Step | Title in the wizard | What you do |
 |---|---|---|

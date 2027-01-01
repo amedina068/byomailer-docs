@@ -182,9 +182,9 @@ This tool takes no arguments.
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
 | `title` | string | No |  | Internal title for the newsletter. Defaults to "Untitled newsletter". |
-| `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
-| `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `subject` | string | No |  | Email subject line. Supports {{ variable }} placeholders and Liquid, for example {{ name \| default: "friend" }}. |
+| `preview_text` | string | No |  | Inbox preview / preheader text. Supports Liquid. |
+| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. Send html_content or markdown_content, not both. Supports Liquid, for example {% if %} and {% for %}. Put content in a conditional section, <div data-bm-condition='[...]'>, to show it only to the contacts that match. The server instructions give the format. A save refuses only an invalid {% %} tag or an invalid condition. Content with Liquid tags or a section sends one email to each contact, so it sends more slowly than plain content. |
 | `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `email_identity_id` | integer | No |  | Verified sender identity id to send from. Required before the draft can be scheduled or test-mailed. |
 | `email_template_id` | integer | No |  | Optional email template id to wrap the content. |
@@ -207,9 +207,9 @@ This tool takes no arguments.
 | --- | --- | --- | --- | --- |
 | `newsletter_id` | integer | Yes |  | Id of the draft or scheduled newsletter to update. Use list-newsletters-tool to discover ids. |
 | `title` | string | No |  | Internal title for the newsletter. |
-| `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
-| `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `subject` | string | No |  | Email subject line. Supports {{ variable }} placeholders and Liquid, for example {{ name \| default: "friend" }}. |
+| `preview_text` | string | No |  | Inbox preview / preheader text. Supports Liquid. |
+| `html_content` | string | No |  | HTML body of the email. Plain-text is derived automatically. Send html_content or markdown_content, not both. Supports Liquid, for example {% if %} and {% for %}. Put content in a conditional section, <div data-bm-condition='[...]'>, to show it only to the contacts that match. The server instructions give the format. A save refuses only an invalid {% %} tag or an invalid condition. Content with Liquid tags or a section sends one email to each contact, so it sends more slowly than plain content. |
 | `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `email_identity_id` | integer | No |  | Verified sender identity id to send from. Required before the draft can be scheduled or test-mailed. |
 | `email_template_id` | integer | No |  | Optional email template id to wrap the content. |
@@ -308,9 +308,9 @@ This tool takes no arguments.
 | `delay_type` | string | Yes | `days`, `hours` | Unit for the delay before this step sends: "days" or "hours". |
 | `delay_days` | integer | Yes |  | How many days (max 365) or hours (max 8760) after the previous step to send. Use 0 to send immediately on enrollment for the first step. |
 | `email_identity_id` | integer | Yes |  | Verified sender identity id to send this step from. |
-| `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
-| `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `subject` | string | No |  | Email subject line. Supports {{ variable }} placeholders and Liquid, for example {{ name \| default: "friend" }}. |
+| `preview_text` | string | No |  | Inbox preview / preheader text. Supports Liquid. |
+| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. Send html_content or markdown_content, not both. Supports Liquid, for example {% if %} and {% for %}. Put content in a conditional section, <div data-bm-condition='[...]'>, to show it only to the contacts that match. The server instructions give the format. A save refuses only an invalid {% %} tag or an invalid condition. Content with Liquid tags or a section sends one email to each contact, so it sends more slowly than plain content. |
 | `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `filters` | array of object | No |  | Step filters. A contact who does not match them skips only this step and moves on to the next step. The sequence filters still apply first. Use view-newsletter-filters-tool to build the array. Omit to send this step to every contact in the sequence. |
 | `filters[].connector` | string | No | `and`, `or` | How this filter joins the previous one. Defaults to "and". |
@@ -333,9 +333,9 @@ This tool takes no arguments.
 | `delay_days` | integer | No |  | How many days (max 365) or hours (max 8760) after the previous step to send. Required together with delay_type. |
 | `email_identity_id` | integer | No |  | Verified sender identity id to send this step from. |
 | `email_template_id` | integer | No |  | Optional email template id to wrap the content. Pass null to remove the template. |
-| `subject` | string | No |  | Email subject line. Supports {{ variable }} template tags. |
-| `preview_text` | string | No |  | Inbox preview / preheader text. |
-| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. Send html_content or markdown_content, not both. |
+| `subject` | string | No |  | Email subject line. Supports {{ variable }} placeholders and Liquid, for example {{ name \| default: "friend" }}. |
+| `preview_text` | string | No |  | Inbox preview / preheader text. Supports Liquid. |
+| `html_content` | string | No |  | HTML body of the step. Plain-text is derived automatically. Send html_content or markdown_content, not both. Supports Liquid, for example {% if %} and {% for %}. Put content in a conditional section, <div data-bm-condition='[...]'>, to show it only to the contacts that match. The server instructions give the format. A save refuses only an invalid {% %} tag or an invalid condition. Content with Liquid tags or a section sends one email to each contact, so it sends more slowly than plain content. |
 | `markdown_content` | string | No |  | Body of the email as GitHub-flavored Markdown. Use it in place of html_content, not with it. The server converts it to HTML with the default styles of the dashboard editor and stores the HTML. You do not write inline styles. Raw HTML in the Markdown stays. {{ variable }} placeholders stay as they are, also in links: [Unsubscribe]({{ unsubscribe_url }}). Plain-text is derived automatically. |
 | `filters` | array of object | No |  | Step filters. A contact who does not match them skips only this step and moves on to the next step. The sequence filters still apply first. Use view-newsletter-filters-tool to build the array. Pass an empty array to clear the filters. |
 | `filters[].connector` | string | No | `and`, `or` | How this filter joins the previous one. Defaults to "and". |
@@ -490,7 +490,7 @@ This tool takes no arguments.
 
 **Contact Mail Details Tool**
 
-> Show one contact email, including recipient, delivery and engagement timestamps, failure reason, template data, message content and the latest 100 clicks. Find contact_mail_id with list-contact-mails-tool or list-sequence-step-contact-mails-tool. Message content is the stored template, not a snapshot of the rendered sent email.
+> Show one contact email, including recipient, delivery and engagement timestamps, failure reason, template data, message content and the latest 100 clicks. Find contact_mail_id with list-contact-mails-tool or list-sequence-step-contact-mails-tool. Message content is the stored template, not a snapshot of the rendered sent email. The personal links of the contact show as [hidden].
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
@@ -660,11 +660,11 @@ This tool takes no arguments.
 
 **Find Contact Tool**
 
-> Look up one contact in the authenticated account by exact email. Returns the contact even when they are unsubscribed, or contact null when this account has no such email. The result includes the tags, lists, and sequences of the contact. To list or filter many contacts, use list-contacts.
+> Look up one contact in the authenticated account by its full email, in any letter case. Returns the contact even when they are unsubscribed, or contact null when this account has no such email. The result includes the tags, lists, and sequences of the contact. To list or filter many contacts, use list-contacts.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
-| `email` | string | Yes |  | Exact email address to look up in this account. |
+| `email` | string | Yes |  | Full email address to look up in this account. The letter case is not important. |
 
 ## list-contacts
 
@@ -694,7 +694,7 @@ This tool takes no arguments.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
-| `email` | string | Yes |  | Email address. Reuses the account contact with this exact email when one exists. |
+| `email` | string | Yes |  | Email address. Reuses the account contact with this email in any letter case when one exists. |
 | `name` | string | No |  | Optional display name. Omitted leaves the current name unchanged. |
 | `tags` | array of string | No |  | Optional tag names to add. Unknown names are created. Existing tags on the contact are kept. To remove tags, use bulk-update-contacts. |
 | `list_id` | integer | No |  | Optional mailing list id. Find ids with view-newsletter-filters-tool. A list that requires opt-in queues the opt-in email. |
@@ -736,13 +736,13 @@ This tool takes no arguments.
 
 **Bulk Update Contacts Tool**
 
-> Update up to 100 existing contacts in one call. Each item names one contact by contact_id or by exact email, and gives its own changes: name, add_tags, remove_tags, set_attributes, remove_attributes, add_to_lists and remove_from_lists. Only the fields you send change. Unknown tag names in add_tags are created. Unknown tag names in remove_tags are ignored. set_attributes merges into the custom attributes of the contact. Adding a contact to a list that requires opt-in queues the opt-in email. Adding a contact to a list never changes the subscription. Tag, list and attribute changes run the live automations of the account. Items are independent: a failed item does not stop the other items, and the result reports each item as updated or failed. Find the contacts with list-contacts and the list ids with view-newsletter-filters-tool.
+> Update up to 100 existing contacts in one call. Each item names one contact by contact_id or by full email, and gives its own changes: name, add_tags, remove_tags, set_attributes, remove_attributes, add_to_lists and remove_from_lists. Only the fields you send change. Unknown tag names in add_tags are created. Unknown tag names in remove_tags are ignored. set_attributes merges into the custom attributes of the contact. Adding a contact to a list that requires opt-in queues the opt-in email. Adding a contact to a list never changes the subscription. Tag, list and attribute changes run the live automations of the account. Items are independent: a failed item does not stop the other items, and the result reports each item as updated or failed. Find the contacts with list-contacts and the list ids with view-newsletter-filters-tool.
 
 | Argument | Type | Required | Values | Description |
 | --- | --- | --- | --- | --- |
 | `contacts` | array of object | Yes |  | The contacts to update (1-100). Each item has its own changes. |
 | `contacts[].contact_id` | integer | No |  | Id of the contact. Send contact_id or email. |
-| `contacts[].email` | string | No |  | Exact email of the contact. Used only when contact_id is not sent. |
+| `contacts[].email` | string | No |  | Full email of the contact, in any letter case. Used only when contact_id is not sent. |
 | `contacts[].name` | string | No |  | New display name. Send null to clear it. |
 | `contacts[].add_tags` | array of string | No |  | Tag names to add. Unknown names are created. Existing tags stay. |
 | `contacts[].remove_tags` | array of string | No |  | Tag names to remove. Unknown names are ignored. |
