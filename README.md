@@ -50,6 +50,7 @@ The code of the app is in a separate repository. The docs describe that code, an
 - [Automations](using-byomailer/automations.md)
 - [Link clicks](using-byomailer/link-clicks.md)
 - [Templates and blocks](using-byomailer/templates-and-blocks.md)
+- [Conditional content and Liquid](using-byomailer/conditional-content.md)
 - [Sender identities](using-byomailer/sender-identities.md)
 - [Custom domains](using-byomailer/custom-domains.md)
 - [Deliverability](using-byomailer/deliverability.md)

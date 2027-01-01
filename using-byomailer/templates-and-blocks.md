@@ -124,7 +124,7 @@ A variable is a placeholder that BYOMailer replaces for each contact. Write the 
 
 The spaces inside the braces are optional. `{{name}}` and `{{ name }}` are the same. Use letters, numbers and underscores in the name.
 
-You can use variables in the subject, the preview text and the content of a newsletter or a step. You can also use them in a template.
+You can use variables in the subject, the preview text and the content of a newsletter or a step. You can also use them in a template. To show a part only to some contacts, see [Conditional content and Liquid](conditional-content.md).
 
 ### Built-in variables
 
