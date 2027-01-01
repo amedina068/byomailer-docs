@@ -10,6 +10,18 @@ This page lists the changes to BYOMailer that users can see. The newest date is 
 
 A version heading marks the day of a release. The changes in the dated entries below a version heading are part of that version. For developers, `CHANGELOG.md` in the [app repository](https://github.com/amedina068/byomailer/blob/main/CHANGELOG.md) lists the changes to the code for each version.
 
+## January 1, 2027: version 0.4.0
+
+The [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.4.0) lists all the changes. The Docker image is `ghcr.io/amedina068/byomailer:0.4.0`. Before you update, make a backup and read [Upgrading](upgrading.md).
+
+- You can log in with Google when the operator turns it on. It works only for an account that exists, and it is off by default. Read [Accounts and registration](../self-hosting/accounts-and-registration.md).
+- You can connect your AWS account through an IAM role in place of access keys. It is off until the operator sets `SES_ROLE_PRINCIPAL_ARN`. Read [Connect AWS with an IAM role](../self-hosting/iam-role-connection.md).
+- CAUTION: Nobody tested Google sign-in with a real Google client, or the IAM role with a real AWS account. Automatic tests cover both. Test them with one user before your team uses them.
+- A custom link domain becomes active only when a request through the domain reaches BYOMailer. An hourly check reports a link domain that stops.
+- The links in the emails of a visual automation get UTM parameters, like the links in sequence emails.
+- The pages of a visual automation count each contact one time, also when the contact entered again.
+- A chain of automations that start each other stops after 5 starts.
+
 ## December 31, 2026: version 0.3.0
 
 The [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.3.0) lists all the changes. The Docker image is `ghcr.io/amedina068/byomailer:0.3.0`. Before you update, make a backup and read [Upgrading](upgrading.md).
