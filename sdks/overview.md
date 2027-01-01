@@ -6,11 +6,11 @@ order: 1
 
 # SDKs
 
-BYOMailer has SDKs for JavaScript and TypeScript, PHP, Python and Ruby. Each SDK is a client for the [REST API](../api/overview.md) of one BYOMailer instance. This page describes version 0.2.0 of each SDK.
+BYOMailer has SDKs for JavaScript and TypeScript, PHP, Python and Ruby. Each SDK is a client for the [REST API](../api/overview.md) of one BYOMailer instance. This page describes the newest version of each SDK.
 
 The status of the SDKs:
 
-- Version 0.2.0 is the newest release. Each repository has the tag `v0.2.0`.
+- The newest version is 0.3.0 for JavaScript and TypeScript, and 0.2.0 for PHP, Python and Ruby. Each version has a tag, for example `v0.3.0`.
 - Each SDK repository on GitHub is public.
 - No SDK is on a package registry yet. There is no package on npm, Packagist, PyPI or RubyGems.
 - Each SDK uses the [MIT license](#license).
