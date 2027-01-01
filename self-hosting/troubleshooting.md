@@ -6,9 +6,23 @@ order: 11
 
 # Troubleshooting
 
-Each section gives a symptom, the signal that BYOMailer shows, and the correction. Start with the logs.
+Each section gives a symptom, the signal that BYOMailer shows, and the correction. Start with the doctor, then the logs.
+
+## Run the doctor
+
+`byomailer:doctor` checks the instance and gives a fix for each problem. It checks the app key, the database, the migrations, the storage, the queue worker, the scheduler, the mail driver and the owner. It also checks SES: the credentials, the region, the send quota, a verified identity and the SQS event queue.
+
+```bash
+docker exec byomailer php artisan byomailer:doctor
+```
+
+Each check is `ok`, `warn` or `fail`. On a new instance, the SES checks are `warn` until an account connects AWS. `--fix` applies only the safe fixes, for example the storage link. `--json` writes one JSON object for scripts and AI agents.
+
+In the Docker Compose stack, run `docker compose exec web php artisan byomailer:doctor`.
 
 ## Read the logs
+
+With the one-container image, run `docker logs byomailer`. The last two lines of the boot log are the ready line and the URL to open. The rest of this section is about the Docker Compose stack.
 
 `docker-compose.yml` sets `LOG_CHANNEL=stderr`, so each app service writes its log to Docker.
 
@@ -16,9 +30,8 @@ Each section gives a symptom, the signal that BYOMailer shows, and the correctio
 |---|---|
 | `docker compose ps` | Show each service and its health. |
 | `docker compose logs web` | The web requests, the migrations at start and the setup URL. |
-| `docker compose logs -f horizon` | The queued jobs: sending, SES events, automations, webhooks. |
-| `docker compose logs -f scheduler` | The scheduled tasks. |
-| `docker compose logs -f ses-events` | The SQS worker. |
+| `docker compose logs -f web` | Also the queued jobs, the scheduled tasks and the SQS worker. They run in the `web` container. |
+| `docker compose logs -f ses-events` | The SQS worker, only when you run it in its own container with the `ses` profile. |
 | `docker compose logs mysql` | The database. |
 
 The SQS worker also writes a daily file in its container:
@@ -37,23 +50,23 @@ docker compose exec ses-events sh -c 'tail -n 50 storage/logs/ses-events-*.log'
 
 1. Open the instance with the host of `APP_URL`, not with an IP address or `localhost`.
 2. Make sure that the reverse proxy sends the original `Host` header.
-3. If `APP_URL` is wrong, correct it in `.env`. Then run `docker compose up -d`.
+3. If `APP_URL` is wrong, correct it. With the one-container image, set `APP_DOMAIN` or `APP_URL`, and start the container again. In the Compose stack, correct `.env` and run `docker compose up -d`.
 
 See [Reverse proxy and TLS](reverse-proxy-and-tls.md).
 
 ## The first start takes a long time
 
-**Signal.** `docker compose ps` shows `web` as `starting` for some minutes. The `horizon`, `scheduler` and `ses-events` services do not start.
+**Signal.** `docker ps` shows the container as `health: starting` for some minutes. The log shows no ready line.
 
-**Cause.** At each start, the `web` service runs the migrations before NGINX starts. The first start runs all the migrations. The health check of `web` allows 600 seconds for this. The other app services wait until `web` is healthy.
+**Cause.** At each start, the container runs the migrations before `/up` answers. A new database loads the schema dump first. The health check of the image allows 300 seconds for this. The Compose stack has the same limit. With the `ses` profile, the `ses-events` service waits until `web` is healthy.
 
 **Correction.**
 
-1. Read the progress with `docker compose logs -f web`.
-2. Wait until `docker compose ps` shows `web` as `healthy`.
-3. If a migration fails, read the error in the log. Make sure that the `mysql` service is healthy and that `DB_PASSWORD` is correct.
+1. Read the progress with `docker logs -f byomailer`. In the Compose stack, run `docker compose logs -f web`.
+2. Wait until `docker ps` shows the container as `healthy`. In the Compose stack, run `docker compose ps`.
+3. If a migration fails, read the error in the log. With MySQL, make sure that the `mysql` service is healthy and that `DB_PASSWORD` is correct.
 
-The health check of the `web` service calls `/up` on `localhost` inside the container. BYOMailer answers `/up` on each host, so the check passes for each value of `APP_URL`.
+The health check calls `/up` on `127.0.0.1` inside the container. BYOMailer answers `/up` on each host, so the check passes for each value of `APP_URL`.
 
 ## The setup URL is gone
 
@@ -61,10 +74,12 @@ The health check of the `web` service calls `/up` on `localhost` inside the cont
 
 **Correction.**
 
-1. Run `docker compose exec web php artisan byomailer:setup-url`.
+1. Run `docker exec byomailer php artisan byomailer:setup-url`. In the Docker Compose stack, run `docker compose exec web php artisan byomailer:setup-url`.
 2. Open the URL that the command prints.
 
-If the command shows `An account already exists. The setup page is closed.`, the instance has a user. `/setup` then answers 404. To get access, use [Recover access](recover-access.md).
+If you open `/setup` without the token, the page shows these commands. It also has a field for the token or the full setup URL.
+
+If the command shows `An account already exists. The setup page is closed.`, the instance has a user. `/setup` then sends you to the login page. To get access, use [Recover access](recover-access.md).
 
 The token comes from `APP_KEY`. If `APP_KEY` changed after the container started, the URL in the old log does not work. Run the command again.
 
@@ -84,8 +99,8 @@ Other onboarding errors start with `Failed to create SNS topic:` or `Failed to s
 
 **Correction.**
 
-1. Run `docker compose ps`. Make sure that `ses-events` and `horizon` run.
-2. If `ses-events` is not in the list, start it with `docker compose --profile ses up -d`.
+1. Run `byomailer:doctor`. Make sure that the `ses_events` check is `ok`.
+2. If the check is `warn`, set `PLATFORM_AWS_ACCESS_KEY_ID`, `PLATFORM_AWS_SECRET_ACCESS_KEY` and `SES_EVENTS_SQS_QUEUE_URL`. Then start the container again. The container starts the worker when the three values exist.
 3. If the log of `ses-events` shows `SQS SES events configuration is incomplete.`, set the `PLATFORM_AWS_*` values and `SES_EVENTS_SQS_QUEUE_URL`.
 4. If the log shows `SQS error:`, make sure that the worker keys have `sqs:ReceiveMessage` and `sqs:DeleteMessage` on the queue.
 5. If the `horizon` log shows `refused a notification from a topic that no tenant owns`, the topic in the message does not belong to a connected account.
@@ -129,7 +144,7 @@ BYOMailer reads the quota of each account. It sets the rate of the sending jobs 
 To read the status of one user from the command line, run:
 
 ```bash
-docker compose exec web php artisan ses:fetch-quota --user=<user id>
+docker exec byomailer php artisan ses:fetch-quota --user=<user id>
 ```
 
 The command prints `Production` or `Sandbox`, the sent count, the 24-hour limit and the send rate.
@@ -176,9 +191,9 @@ If a verified link domain answers error 526, the origin certificate does not cov
 
 **Signal.** A team admin sends an invitation, but the person gets no email.
 
-**Cause.** `.env.example` sets `MAIL_MAILER=log`. With this mailer, BYOMailer writes the email to the log and sends nothing.
+**Cause.** The Docker image and `.env.example` set `MAIL_MAILER=log`. With this mailer, BYOMailer writes the email to the log and sends nothing.
 
-**Correction.** Configure the system mailer. See [System mail](system-mail.md). Until then, read the invitation link with `docker compose logs web`, or reset a password with [Recover access](recover-access.md).
+**Correction.** Configure the system mailer. See [System mail](system-mail.md). Until then, read the invitation link with `docker logs byomailer`, or reset a password with [Recover access](recover-access.md).
 
 ## PHP 8.5 is not supported
 

@@ -1,5 +1,8 @@
 # BYOMailer documentation
 
+[![CI](https://github.com/amedina068/byomailer-docs/actions/workflows/ci.yml/badge.svg)](https://github.com/amedina068/byomailer-docs/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/amedina068/byomailer-docs/badge)](https://scorecard.dev/viewer/?uri=github.com/amedina068/byomailer-docs)
+
 This repository holds the documentation of BYOMailer, a self-hosted email marketing app that sends through the Amazon SES account of each account.
 
 Each Markdown file is one page. The folder of a file is the section of the page.
@@ -44,6 +47,7 @@ The code of the app is in a separate repository. The docs describe that code, an
 - [A/B tests](using-byomailer/ab-tests.md)
 - [Sequences](using-byomailer/sequences.md)
 - [Automations](using-byomailer/automations.md)
+- [Link clicks](using-byomailer/link-clicks.md)
 - [Templates and blocks](using-byomailer/templates-and-blocks.md)
 - [Sender identities](using-byomailer/sender-identities.md)
 - [Custom domains](using-byomailer/custom-domains.md)
@@ -63,6 +67,8 @@ The code of the app is in a separate repository. The docs describe that code, an
 - [Tags](api/tags.md)
 - [Newsletters](api/newsletters.md)
 - [Sequences](api/sequences.md)
+- [Link clicks](api/link-clicks.md)
+- [Visual automations](api/visual-automations.md)
 - [Email templates](api/email-templates.md)
 - [Blocks](api/blocks.md)
 - [Sender identities](api/email-identities.md)

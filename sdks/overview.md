@@ -10,7 +10,7 @@ BYOMailer has SDKs for JavaScript and TypeScript, PHP, Python and Ruby. Each SDK
 
 The status of the SDKs:
 
-- Version 0.2.0 is not released. No version tag exists.
+- Version 0.2.0 is the newest release. Each repository has the tag `v0.2.0`.
 - Each SDK repository on GitHub is public.
 - No SDK is on a package registry yet. There is no package on npm, Packagist, PyPI or RubyGems.
 - Each SDK uses the [MIT license](#license).
@@ -44,7 +44,7 @@ The SDKs differ in some details, for example the names of the error classes and 
 
 ## Install from git
 
-Each command below installs the newest commit of the `main` branch.
+The PHP command installs the newest release tag. The other commands install the newest commit of the `main` branch.
 
 ### JavaScript and TypeScript
 
@@ -66,13 +66,11 @@ Add the GitHub repository to the `composer.json` file of your project:
 }
 ```
 
-Then install the package from the `main` branch:
+Then install the package:
 
 ```bash
-composer require byomailer/byomailer-php:dev-main
+composer require byomailer/byomailer-php
 ```
-
-Give `:dev-main`, because the repository has no version tag.
 
 The repository is public, so Composer needs no token.
 
@@ -108,7 +106,7 @@ Then run `bundle install`.
 
 | Language | Runtime versions | Framework integration | Dependencies |
 |---|---|---|---|
-| JavaScript and TypeScript | Node.js 20, 22 and 24. Bun 1.x and Deno 2.x (smoke test only). Cloudflare Workers (no test in CI). | Examples for Next.js and Express | None. The SDK uses the global `fetch` and Web Crypto. |
+| JavaScript and TypeScript | Node.js 22.12 or later (CI tests Node.js 22 and 24). The build tools need Node.js 22.18. Bun 1.x and Deno 2.x (smoke test only). Cloudflare Workers (no test in CI). | Examples for Next.js and Express | None. The SDK uses the global `fetch` and Web Crypto. |
 | PHP | PHP 8.2, 8.3 and 8.4 | Laravel 11, 12 and 13. Laravel 13 needs PHP 8.3 or later. | A PSR-18 HTTP client. Guzzle is the default. |
 | Python | Python 3.10, 3.11, 3.12, 3.13 and 3.14 | Examples for Django and FastAPI | None. The SDK uses the standard library. |
 | Ruby | Ruby 3.2, 3.3 and 3.4 | Rails 7.2, 8.0 and 8.1 | None. The gem uses the standard library. |

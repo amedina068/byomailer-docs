@@ -6,7 +6,7 @@ order: 1
 
 # API overview
 
-The REST API gives programmatic access to the data of your account. It covers contacts, lists, topics, tags, newsletters, sequences, templates, blocks, sender identities, email logs, projects and webhooks. Each request uses an API token. See [Authentication](authentication.md).
+The REST API gives programmatic access to the data of your account. It covers contacts, lists, topics, tags, newsletters, sequences, visual automations, templates, blocks, sender identities, email logs, projects and webhooks. Each request uses an API token. See [Authentication](authentication.md).
 
 ## Base URL
 
@@ -140,6 +140,7 @@ These endpoints also have a lower limit:
 |---|---|---|
 | `POST /api/v1/newsletters/{newsletterId}/test-mail` | 5 requests each minute | user |
 | `POST /api/v1/newsletters/contacts/preview` | 30 requests each minute | user |
+| `POST /api/v1/visual-automations/{visualAutomationId}/trigger` | 60 requests each minute | user |
 | `POST /api/v1/webhook-endpoints/{webhookEndpointId}/test` | 10 requests each minute | account |
 
 If you are over the limit, the response is `429`. The `Retry-After` header gives the number of seconds to wait.
