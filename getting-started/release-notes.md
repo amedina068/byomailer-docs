@@ -10,6 +10,20 @@ This page lists the changes to BYOMailer that users can see. The newest date is 
 
 A version heading marks the day of a release. The changes in the dated entries below a version heading are part of that version. For developers, `CHANGELOG.md` in the [app repository](https://github.com/amedina068/byomailer/blob/main/CHANGELOG.md) lists the changes to the code for each version.
 
+## January 1, 2027: version 0.5.0
+
+The [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.5.0) lists all the changes. The Docker image is `ghcr.io/amedina068/byomailer:0.5.0`. Before you update, make a backup and read [Upgrading](upgrading.md).
+
+- CAUTION: An old audience filter that BYOMailer cannot read now reaches nobody. Before, it reached every contact. Run `php artisan audience-filters:check` before the queue workers start, and fix each record in the list.
+- **Show only to…** in the email editor shows a part of an email only to some contacts. Read [Conditional content and Liquid](../using-byomailer/conditional-content.md).
+- Emails can use Liquid conditions, loops and filters. The emails that you have now send the same as before.
+- The Dark appearance applies to the whole dashboard.
+- A new newsletter becomes a draft after the first save. Before, each click on **New newsletter** made an empty draft.
+- The editor asks before you leave a page with changes that you did not save.
+- Each user can hide the setup guide.
+- All the pages show dates in one format.
+- The app is easier to use on a phone, with a keyboard and with a screen reader.
+
 ## December 31, 2026: version 0.3.0
 
 The [GitHub release](https://github.com/amedina068/byomailer/releases/tag/v0.3.0) lists all the changes. The Docker image is `ghcr.io/amedina068/byomailer:0.3.0`. Before you update, make a backup and read [Upgrading](upgrading.md).
