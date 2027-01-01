@@ -1,12 +1,16 @@
 ---
 title: Optional integrations
-description: The environment variables, the on switch and the effect of each optional integration.
+description: "The environment variables and the effect of each optional integration: MaxMind GeoIP, Rollbar, custom link and tracking domains, the sign-up list, Open Graph images, Slack and webhook limits."
 order: 10
 ---
 
 # Optional integrations
 
-Each integration on this page is off by default. While its environment variables are empty, BYOMailer makes no network call for it. After you change a variable, recreate the containers with `docker compose up -d`.
+Each integration on this page is off by default. While its environment variables are empty, BYOMailer makes no network call for it. After you change a variable, start the container again with the new value.
+
+To change a variable of the one-container image, remove the container with `docker rm -f byomailer`. Then run the same `docker run` command with the new value. The `/data` volume keeps the data. In the Compose stack, run `docker compose up -d`.
+
+The commands on this page use the one-container image. In the Compose stack, replace `docker exec byomailer` with `docker compose exec web`.
 
 | Integration | Turned on by |
 |---|---|
@@ -16,6 +20,7 @@ Each integration on this page is off by default. While its environment variables
 | [Custom tracking domains](#custom-tracking-domains-tracking-proxy) | `TRACKING_PROXY_IP` and `TRACKING_PROXY_ASK_TOKEN` |
 | [BYOMailer API sign-up list](#byomailer-api-sign-up-list) | `BYOMAILER_API_URL`, `BYOMAILER_API_TOKEN` and `BYOMAILER_LIST_ID` |
 | [Open Graph images](#open-graph-images-snapsbrew) | `SNAPSBREW_SIGNED_URL_KEY` and `SNAPSBREW_OG_TEMPLATE_ID` |
+| [Google sign-in](accounts-and-registration.md#google-sign-in) | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` |
 | [Slack](#slack) | See the section. |
 | [Outgoing webhook limits](#outgoing-webhook-limits) | Always on. The variables change the limits. |
 
@@ -26,14 +31,14 @@ BYOMailer finds the city and the country of each open and click from the IP addr
 | Variable | Purpose |
 |---|---|
 | `MAXMIND_LICENSE_KEY` | Your MaxMind license key. Get a free key at <https://www.maxmind.com>. |
-| `MAXMIND_DATABASE_PATH` | The path of the database file. The default is `storage/app/geoip/GeoLite2-City.mmdb`, which is in the `storage` volume. |
+| `MAXMIND_DATABASE_PATH` | The path of the database file. The default is `storage/app/geoip/GeoLite2-City.mmdb`, which is in the `/data` volume. |
 
 The scheduler runs `geoip:download` on Monday and Thursday at 03:00 UTC, only when `MAXMIND_LICENSE_KEY` is set. The command downloads the archive, extracts `GeoLite2-City.mmdb` and moves it to `MAXMIND_DATABASE_PATH`.
 
 To download the database at once, run:
 
 ```bash
-docker compose exec web php artisan geoip:download
+docker exec byomailer php artisan geoip:download
 ```
 
 If the key is empty, the command stops with `MAXMIND_LICENSE_KEY is not set.` While the database file is missing, BYOMailer records no location. It also skips private IP addresses.
@@ -47,7 +52,15 @@ If the key is empty, the command stops with `MAXMIND_LICENSE_KEY is not set.` Wh
 
 The `rollbar` log channel sends the log entries to Rollbar. The `stack` channel uses it only when `LOG_STACK` contains `rollbar`.
 
-`docker-compose.yml` sets `LOG_CHANNEL=stderr` for each app service. This value replaces the value in `.env`. To send the errors of a Docker instance to Rollbar, use a Compose override file:
+The Docker image sets `LOG_CHANNEL=stderr`. To send the errors of the one-container image to Rollbar, give these values to the container, then start it again:
+
+```dotenv
+ROLLBAR_TOKEN=<your-token>
+LOG_CHANNEL=stack
+LOG_STACK=stderr,rollbar
+```
+
+`docker-compose.yml` also sets `LOG_CHANNEL=stderr` for each app service. This value replaces the value in `.env`. In the Compose stack, use an override file:
 
 1. Set `ROLLBAR_TOKEN` in `.env`.
 2. Create `docker-compose.override.yml` next to `docker-compose.yml`, with this content:
@@ -55,10 +68,6 @@ The `rollbar` log channel sends the log entries to Rollbar. The `stack` channel 
    ```yaml
    services:
      web:
-       environment: { LOG_CHANNEL: stack, LOG_STACK: "stderr,rollbar" }
-     horizon:
-       environment: { LOG_CHANNEL: stack, LOG_STACK: "stderr,rollbar" }
-     scheduler:
        environment: { LOG_CHANNEL: stack, LOG_STACK: "stderr,rollbar" }
      ses-events:
        environment: { LOG_CHANNEL: stack, LOG_STACK: "stderr,rollbar" }
@@ -88,8 +97,10 @@ How it works:
 2. BYOMailer registers the host as a custom hostname in the zone, with HTTP domain validation. It sends `CLOUDFLARE_ORIGIN_SERVER` and `CLOUDFLARE_ORIGIN_SNI` when they are set.
 3. The user adds a CNAME record from the host to `CLOUDFLARE_CNAME_TARGET`.
 4. Every 30 minutes, `email-identities:check-link-domain` reads the custom hostname from Cloudflare.
-5. When the hostname status and the certificate status are both `active`, BYOMailer marks the link domain as verified.
-6. From then on, the emails of that identity use `https://<link domain>/...` for the contact links.
+5. When the hostname status and the certificate status are both `active`, BYOMailer sends `GET https://<link domain>/up`. It does not follow redirects.
+6. When BYOMailer answers that request with a status 2xx, BYOMailer marks the link domain as verified.
+7. From then on, the emails of that identity use `https://<link domain>/...` for the contact links.
+8. Each hour, `email-identities:probe-link-domains` sends the same request through each verified link domain. It reports each failure to the log, and to Rollbar when it is on.
 
 On a verified link domain, BYOMailer serves only the contact link routes. See [Reverse proxy and TLS](reverse-proxy-and-tls.md#the-host-rule).
 
@@ -98,7 +109,7 @@ CAUTION: Make sure that the origin certificate covers the name in `CLOUDFLARE_OR
 To pin the custom hostnames that exist already to the origin server and SNI, run:
 
 ```bash
-docker compose exec web php artisan email-identities:sync-hostname-origins
+docker exec byomailer php artisan email-identities:sync-hostname-origins
 ```
 
 The command needs `CLOUDFLARE_ORIGIN_SNI`. Without it, the command stops with `No origin SNI configured. Set CLOUDFLARE_ORIGIN_SNI first.`
@@ -121,6 +132,8 @@ The command needs `CLOUDFLARE_ORIGIN_SNI`. Without it, the command stops with `N
 The token needs no other permission. BYOMailer does not change DNS records.
 
 Cloudflare sends the requests of each link domain to the fallback origin with the `Host` of the link domain. The web server must answer them. [`deploy/nginx/byomailer.conf`](https://github.com/amedina068/byomailer/blob/main/deploy/nginx/byomailer.conf) is the default server for this reason. In Docker, the reverse proxy in front of port 8080 must also send these hosts to the `web` service.
+
+CAUTION: Do not make a redirect block the default server on port 443. That block then answers each link domain with a redirect to the host of `APP_URL`. Mailbox providers change the one-click unsubscribe POST into a GET, and no contact is unsubscribed.
 
 For the steps of a user, see [Custom domains](../using-byomailer/custom-domains.md).
 
