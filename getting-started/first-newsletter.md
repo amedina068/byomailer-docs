@@ -1,6 +1,6 @@
 ---
 title: Send your first newsletter
-description: Go from a new account to a first sent newsletter - sender identity, contacts, list, content, test email, and send.
+description: Send a first newsletter from a new account. Add a sender identity and a postal address, make a list, add contacts, write, test and send.
 order: 6
 ---
 
@@ -15,7 +15,7 @@ This procedure takes a new account to its first sent newsletter. The dashboard s
 | Set up domain tracking | `/settings/identities` |
 | Add storage | `/settings/storage` |
 | Import contacts | `/contacts/import` |
-| Send a newsletter | `/newsletters/create` |
+| Send a newsletter | `/newsletters`, then **New newsletter** |
 
 This page covers the items that are necessary for a first send. Domain tracking and storage are optional for a first send.
 
